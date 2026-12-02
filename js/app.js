@@ -570,7 +570,16 @@ window.App = (function () {
     applyTheme();
   }
 
+  // iOS home-screen app bug: the viewport can end ~1 status bar above the screen bottom.
+  // Detect that strip so the bottom bar drops its home-indicator padding (the strip holds it).
+  function detectIosGap() {
+    const screenH = innerWidth > innerHeight ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+    document.documentElement.classList.toggle('ios-gap', !!navigator.standalone && screenH - innerHeight > 20);
+  }
+
   function init() {
+    detectIosGap();
+    addEventListener('resize', detectIosGap);
     hydrateStaticIcons();
     applyTheme();
 
