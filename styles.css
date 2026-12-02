@@ -272,6 +272,35 @@ body.zen-mode .queue-page { max-width: 820px; }
 .kpi-l { font-size: 11px; color: var(--muted); font-weight: 500; }
 .kpi-sep { width: 1px; height: 24px; background: var(--border); }
 
+/* Fiches progress (24 segments) */
+.fiches-progress { margin-top: 10px; }
+.fp-head { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.fp-head strong { font-size: 20px; color: var(--ink); font-weight: 800; letter-spacing: -0.02em; margin-right: 2px; }
+.fp-head small { font-size: 13px; color: var(--muted); font-weight: 700; }
+.fp-track { display: grid; grid-template-columns: repeat(24, 1fr); gap: 3px; }
+.fp-seg { height: 8px; border-radius: 3px; background: var(--surface-2); }
+.fp-seg.mid { background: var(--amber); opacity: 0.7; }
+.fp-seg.ok { background: var(--emerald); }
+
+/* Fiche du moment */
+.focus-card {
+  margin-top: 14px; background: var(--surface); border: 1.5px solid var(--primary);
+  border-radius: 18px; padding: 14px; box-shadow: var(--shadow-sm);
+  display: flex; flex-direction: column; gap: 12px;
+}
+.focus-card.done { border-color: var(--emerald); }
+.focus-label { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--primary); }
+.focus-card.done .focus-label { color: var(--emerald); text-transform: none; letter-spacing: 0; font-size: 13.5px; }
+.focus-main { display: flex; gap: 12px; align-items: center; cursor: pointer; }
+.focus-thumb { width: 72px; height: 72px; object-fit: cover; border-radius: 12px; flex-shrink: 0; }
+.focus-meta { flex: 1; min-width: 0; }
+.focus-meta h2 { margin: 4px 0 2px; font-size: 18px; letter-spacing: -0.02em; line-height: 1.2; }
+.focus-meta p { margin: 0 0 7px; font-size: 12.5px; color: var(--muted); }
+.focus-bar { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.focus-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--primary), var(--emerald)); border-radius: inherit; }
+.focus-actions { display: grid; grid-template-columns: 1.3fr 1fr 1.3fr; gap: 7px; }
+.focus-actions .btn { justify-content: center; padding-left: 6px; padding-right: 6px; white-space: nowrap; }
+
 /* Quick Modes Rail */
 .quick-modes-rail {
   display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0 24px;
@@ -430,7 +459,7 @@ body.zen-mode .queue-page { max-width: 820px; }
 
 .flashcard-shell {
   position: relative; background: var(--surface); border: 1px solid var(--border);
-  border-radius: 20px; box-shadow: var(--shadow); overflow: hidden;
+  border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; overflow: clip;
   display: flex; flex-direction: column; min-height: 430px;
   transition: transform 0.22s var(--ease), opacity 0.2s; touch-action: pan-y;
 }
@@ -628,7 +657,7 @@ body.zen-mode .queue-page { max-width: 820px; }
 
 /* Full-bleed Search & Lightbox Overlays */
 .modal-overlay {
-  position: fixed; inset: 0; width: 100vw; height: 100dvh;
+  position: fixed; inset: 0; width: 100vw; height: var(--app-h, 100dvh);
   background: rgba(9, 11, 16, 0.56); display: none; align-items: flex-start; justify-content: center;
   padding: max(56px, env(safe-area-inset-top)) 16px 24px; z-index: 120; backdrop-filter: blur(6px);
 }
@@ -663,12 +692,13 @@ body.zen-mode .queue-page { max-width: 820px; }
 
 /* Mobile-First Full-Bleed Native Polish */
 @media (max-width: 760px) {
-  .app-shell { flex-direction: column; width: 100%; height: 100dvh; }
+  /* In-flow header / main / nav: no position:fixed, so iOS PWA viewport bugs can't float the nav */
+  .app-shell { flex-direction: column; position: fixed; top: 0; left: 0; right: 0; height: var(--app-h, 100dvh); }
 
   /* Full-screen edge-to-edge top bar with safe-area-inset-top */
   .mobile-header {
     display: flex; align-items: center; justify-content: space-between;
-    position: fixed; top: 0; left: 0; right: 0; width: 100%; z-index: 50;
+    flex-shrink: 0; width: 100%; z-index: 50;
     padding: env(safe-area-inset-top) 10px 0;
     height: calc(var(--mob-head-h) + env(safe-area-inset-top));
     background: var(--surface-glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
@@ -678,17 +708,18 @@ body.zen-mode .queue-page { max-width: 820px; }
   .brand-inline { display: flex; align-items: center; gap: 8px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 16.5px; letter-spacing: -0.025em; }
 
   .sidebar {
-    position: fixed; top: 0; left: 0; bottom: 0; z-index: 80; width: min(84vw, 300px);
+    position: fixed; top: 0; left: 0; height: var(--app-h, 100dvh); z-index: 80; width: min(84vw, 300px);
+    overflow-y: auto; padding-bottom: calc(14px + env(safe-area-inset-bottom));
     padding-top: calc(14px + env(safe-area-inset-top));
     transform: translateX(-100%); transition: transform 0.24s var(--ease); box-shadow: var(--shadow);
   }
   body.sidebar-open .sidebar { transform: translateX(0); }
-  body.sidebar-open .sidebar-backdrop { display: block; position: fixed; inset: 0; width: 100vw; height: 100dvh; z-index: 70; background: rgba(9,11,16,0.5); backdrop-filter: blur(3px); }
+  body.sidebar-open .sidebar-backdrop { display: block; position: fixed; inset: 0; width: 100vw; height: var(--app-h, 100dvh); z-index: 70; background: rgba(9,11,16,0.5); backdrop-filter: blur(3px); }
 
   /* Full-bleed main scrolling area properly offset from fixed header & bottom bar */
   .main-view {
-    width: 100%;
-    padding: calc(var(--mob-head-h) + env(safe-area-inset-top) + 12px) 14px calc(var(--mob-nav-h) + env(safe-area-inset-bottom) + 18px);
+    width: 100%; min-height: 0;
+    padding: 12px 14px 24px;
   }
 
   /* Compact, proportioned mobile Dashboard */
@@ -733,15 +764,18 @@ body.zen-mode .queue-page { max-width: 820px; }
   .fc-title { font-size: 18px; }
   .oral-text { font-size: 15.5px; line-height: 1.8; }
   .fc-footer { padding: 12px 12px 14px; }
-  .rating-grid { grid-template-columns: repeat(2, 1fr); gap: 7px; }
-  .rate-btn { min-height: 52px; padding: 10px 6px; }
+  /* Reveal / rating buttons always under the thumb, even on long plan cards */
+  .fc-footer { position: sticky; bottom: -24px; /* = .main-view padding-bottom */ z-index: 5; padding: 10px; box-shadow: 0 -8px 20px rgba(15,23,42,0.06); }
+  .swipe-hint-strip { display: none; }
+  .rating-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .rate-btn { min-height: 56px; padding: 8px 2px; }
   .rate-key { display: none; }
   .jury-rate-row { grid-template-columns: 1fr; }
 
   /* Full-screen search overlay on mobile */
   .modal-overlay { padding: 0; }
   .search-modal-card {
-    max-width: none; width: 100%; height: 100dvh; border-radius: 0; border: none;
+    max-width: none; width: 100%; height: var(--app-h, 100dvh); border-radius: 0; border: none;
     padding-top: env(safe-area-inset-top);
   }
   .search-modal-results { max-height: calc(100dvh - 70px); }
@@ -749,11 +783,10 @@ body.zen-mode .queue-page { max-width: 820px; }
   /* Full-bleed Bottom Nav */
   .mobile-bottom-nav {
     display: grid; grid-template-columns: repeat(5, 1fr);
-    position: fixed; bottom: 0; left: 0; right: 0; width: 100%; z-index: 50;
-    background: var(--surface-glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    flex-shrink: 0; width: 100%; z-index: 50;
+    background: var(--surface); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
     border-top: 1px solid var(--border);
-    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-    min-height: calc(var(--mob-nav-h) + env(safe-area-inset-bottom));
+    padding: 6px 4px max(6px, calc(env(safe-area-inset-bottom) - 10px));
   }
   .mb-item {
     border: none; background: transparent; display: flex; flex-direction: column;
@@ -767,3 +800,6 @@ body.zen-mode .queue-page { max-width: 820px; }
 
   .toast { bottom: calc(var(--mob-nav-h) + env(safe-area-inset-bottom) + 12px); left: 14px; right: 14px; text-align: center; }
 }
+
+/* Touch devices: keyboard hints are noise */
+@media (hover: none) { kbd, .kbd-hint { display: none !important; } }

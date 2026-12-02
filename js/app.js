@@ -146,9 +146,41 @@ window.App = (function () {
       return `<div class="exam-pill-hero">${ic('clock', 13)} Oral dans <strong>J-${Math.max(0, daysLeft)}</strong> · FSRS ajusté</div>`;
     })() : '';
 
+    const MASTERED = 80; // % de maîtrise pour considérer une fiche « sue »
+    const ficheStats = new Map((window.PEDI || []).map((f) =>
+      [f.id, window.Deck.computeStats(allCards.filter((c) => c.ficheId === f.id))]));
+    const fichesSues = [...ficheStats.values()].filter((st) => st.masteryPct >= MASTERED).length;
+    // Fiche du moment: d'abord celle qui a le plus de cartes dues, sinon la 1re pas encore sue (ordre du programme)
+    const byDue = (window.PEDI || []).filter((f) => ficheStats.get(f.id).due > 0)
+      .sort((a, b) => ficheStats.get(b.id).due - ficheStats.get(a.id).due)[0];
+    const focus = byDue || (window.PEDI || []).find((f) => ficheStats.get(f.id).masteryPct < MASTERED);
+    const focusHtml = focus ? (() => {
+      const st = ficheStats.get(focus.id);
+      const cover = window.Deck.getCoverIllus(focus.id);
+      const why = st.due > 0 ? `${st.due} carte${st.due > 1 ? 's' : ''} à revoir aujourd'hui`
+        : st.reviewedCount === 0 ? 'Nouvelle fiche à apprendre' : `${st.newCount} carte${st.newCount > 1 ? 's' : ''} pas encore vue${st.newCount > 1 ? 's' : ''}`;
+      return `
+        <section class="focus-card">
+          <div class="focus-label">${ic('target', 14)} Ta fiche du moment</div>
+          <div class="focus-main" data-open-fiche="${esc(focus.id)}">
+            ${cover ? `<img src="${esc(cover)}" alt="" class="focus-thumb"/>` : ''}
+            <div class="focus-meta">
+              <span class="num-pill">#${String(focus.n).padStart(2, '0')} / 24</span>
+              <h2>${esc(focus.title)}</h2>
+              <p>${why}</p>
+              <div class="focus-bar"><span style="width:${st.masteryPct}%"></span></div>
+            </div>
+          </div>
+          <div class="focus-actions">
+            <button type="button" class="btn primary" id="focus-learn">${ic('play', 15)} ${st.reviewedCount === 0 ? 'Apprendre' : 'Réviser'}</button>
+            <button type="button" class="btn secondary" id="focus-read">Lire</button>
+            <button type="button" class="btn secondary" id="focus-oral">${ic('mic', 15)} Oral blanc</button>
+          </div>
+        </section>`;
+    })() : `<section class="focus-card done"><div class="focus-label">${ic('trophy', 14)} Les 24 fiches sont sues — garde le rythme avec la Pioche Jury.</div></section>`;
+
     const fichesCardsHtml = (window.PEDI || []).map((f) => {
-      const fc = allCards.filter((c) => c.ficheId === f.id);
-      const st = window.Deck.computeStats(fc);
+      const st = ficheStats.get(f.id);
       const cover = window.Deck.getCoverIllus(f.id);
       return `
         <div class="fiche-grid-card cat-border-${esc(f.cat)}" data-open-fiche="${esc(f.id)}">
@@ -173,7 +205,13 @@ window.App = (function () {
           <div class="dash-hero-top">
             ${examBanner}
             <h1>Pédicurie par cœur</h1>
-            <p>24 fiches alignées sur le plan officiel en 8 parties · répétition espacée FSRS.</p>
+            <div class="fiches-progress">
+              <div class="fp-head"><strong>${fichesSues}<small>/24</small></strong> fiches sues</div>
+              <div class="fp-track">${(window.PEDI || []).map((f) => {
+                const m = ficheStats.get(f.id).masteryPct;
+                return `<span class="fp-seg ${m >= MASTERED ? 'ok' : m > 0 ? 'mid' : ''}" title="#${f.n} ${esc(f.title)} · ${m}%"></span>`;
+              }).join('')}</div>
+            </div>
           </div>
 
           <div class="dash-cta-stack">
@@ -207,11 +245,13 @@ window.App = (function () {
             </div>
             <div class="kpi-sep"></div>
             <div class="kpi-cell">
-              <span class="kpi-v">${stats.total}</span>
-              <span class="kpi-l">Cartes</span>
+              <span class="kpi-v">${stats.due}</span>
+              <span class="kpi-l">À revoir</span>
             </div>
           </div>
         </section>
+
+        ${focusHtml}
 
         <section class="quick-modes-rail">
           <button type="button" class="mode-pill-card" data-quick-type="plan">
@@ -251,6 +291,11 @@ window.App = (function () {
     container.querySelector('#dash-start-queue')?.addEventListener('click', () => startQueue({ type: 'all', cram: false }));
     container.querySelector('#dash-start-express')?.addEventListener('click', () => startQueue({ type: 'all', express: true }));
     container.querySelector('#dash-start-jury')?.addEventListener('click', () => navigate('jury'));
+    if (focus) {
+      container.querySelector('#focus-learn')?.addEventListener('click', () => startQueue({ ficheId: focus.id, type: 'all', cram: false }));
+      container.querySelector('#focus-read')?.addEventListener('click', () => openFiche(focus.id));
+      container.querySelector('#focus-oral')?.addEventListener('click', () => startJuryOnFiche(focus.id));
+    }
 
     container.querySelectorAll('[data-quick-type]').forEach((btn) => {
       btn.addEventListener('click', () => startQueue({ type: btn.dataset.quickType, cram: false }));
@@ -525,7 +570,19 @@ window.App = (function () {
     applyTheme();
   }
 
+  // iOS home-screen app (black-translucent status bar): the viewport is reported
+  // ~1 status-bar shorter than the screen, which left a gap under the bottom nav.
+  // The standalone app always fills the screen, so size the shell from the screen.
+  function fitIosStandalone() {
+    if (!navigator.standalone) return;
+    const land = innerWidth > innerHeight;
+    const h = land ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+    document.documentElement.style.setProperty('--app-h', h + 'px');
+  }
+
   function init() {
+    fitIosStandalone();
+    addEventListener('resize', fitIosStandalone);
     hydrateStaticIcons();
     applyTheme();
 

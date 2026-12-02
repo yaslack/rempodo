@@ -330,7 +330,7 @@ window.Queue = (function () {
         ${state.revealed ? `
           <div class="fc-divider"></div>
           <div class="fc-answer-box">${window.Deck.formatBold(card.answer)}</div>
-        ` : `<div class="fc-placeholder">Touche la carte ou appuie sur <kbd>Espace</kbd> pour vérifier</div>`}
+        ` : `<div class="fc-placeholder">Touche la carte<span class="kbd-hint"> ou appuie sur <kbd>Espace</kbd></span> pour vérifier</div>`}
       `;
     }
 
@@ -414,7 +414,7 @@ window.Queue = (function () {
         ${state.revealed ? `
           <div class="fc-divider"></div>
           <div class="fc-answer-box">${esc(card.answer)}</div>
-        ` : `<div class="fc-placeholder">Touche la carte ou appuie sur <kbd>Espace</kbd></div>`}
+        ` : `<div class="fc-placeholder">Touche la carte<span class="kbd-hint"> ou appuie sur <kbd>Espace</kbd></span></div>`}
       `;
     }
 

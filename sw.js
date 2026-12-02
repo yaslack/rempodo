@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rempodo-v3';
+const CACHE_NAME = 'rempodo-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
