@@ -88,7 +88,7 @@ window.Deck = (function () {
       }
       return `
         <div class="cloze-blank-page">
-          <div class="blank-icon">🎙️</div>
+          <div class="blank-icon">${window.Icons.get('mic', 22)}</div>
           <p class="blank-title">Mode Page Blanche — Récite cette partie par cœur</p>
           <p class="blank-sub">Dis tes points clés dans ta tête ou à voix haute, puis touche la carte ou appuie sur <kbd>Espace</kbd>.</p>
         </div>

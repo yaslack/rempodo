@@ -2,34 +2,40 @@
 <html lang="fr" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>RemPodo — Pédicurie Par Cœur (FSRS & Oral)</title>
-  <meta name="theme-color" content="#4F46E5" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>RemPodo — Pédicurie Par Cœur</title>
+  <meta name="theme-color" content="#FFFFFF" id="meta-theme-color" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=3" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- Mobile top header -->
+    <!-- Full-bleed Mobile Header -->
     <header class="mobile-header">
-      <button type="button" class="icon-btn" id="btn-mobile-menu" aria-label="Menu">☰</button>
-      <div class="brand-inline">
+      <button type="button" class="icon-btn" id="btn-mobile-menu" aria-label="Menu">
+        <svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="brand-inline" data-nav="dashboard" style="cursor:pointer;">
         <img src="./icon.svg" alt="" width="24" height="24" />
         <span>RemPodo</span>
       </div>
       <div class="mobile-header-right">
-        <button type="button" class="icon-btn" onclick="document.getElementById('btn-theme-toggle').click()" aria-label="Thème">🌓</button>
-        <button type="button" class="icon-btn" onclick="document.getElementById('btn-open-search').click()" aria-label="Rechercher">🔍</button>
+        <button type="button" class="icon-btn" id="btn-mob-theme" aria-label="Thème"></button>
+        <button type="button" class="icon-btn" id="btn-mob-search" aria-label="Rechercher">
+          <svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        </button>
       </div>
     </header>
 
     <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
-    <!-- Left RemNote-style Sidebar -->
+    <!-- Desktop / Drawer Sidebar -->
     <aside class="sidebar">
       <div class="sidebar-top">
         <div class="brand">
@@ -40,30 +46,30 @@
           </div>
         </div>
         <div class="sidebar-top-btns">
-          <button type="button" class="icon-btn-sm" id="btn-open-search" title="Rechercher (Ctrl+K)">🔍</button>
-          <button type="button" class="icon-btn-sm" id="btn-sound-toggle" title="Activer / couper les sons tactiles">🔊</button>
-          <button type="button" class="icon-btn-sm" id="btn-theme-toggle" title="Mode clair / sombre">🌙</button>
+          <button type="button" class="icon-btn-sm" id="btn-open-search" title="Rechercher (Ctrl+K)"></button>
+          <button type="button" class="icon-btn-sm" id="btn-sound-toggle" title="Sons tactiles"></button>
+          <button type="button" class="icon-btn-sm" id="btn-theme-toggle" title="Thème clair / sombre"></button>
         </div>
       </div>
 
       <div id="sidebar-exam-countdown" class="sidebar-exam-box"></div>
 
-      <nav class="sidebar-nav">
+      <nav class="sidebar-nav" id="sidebar-nav">
         <button type="button" class="nav-item active" data-nav="dashboard">
-          <span class="nav-ic">🏠</span><span>Tableau de bord</span>
+          <span class="nav-ic" data-icon="home"></span><span>Accueil</span>
         </button>
         <button type="button" class="nav-item" data-nav="queue">
-          <span class="nav-ic">⚡</span><span>File de révision FSRS</span>
+          <span class="nav-ic" data-icon="zap"></span><span>File FSRS</span>
           <span class="nav-badge" id="nav-due-badge">0</span>
         </button>
         <button type="button" class="nav-item" data-nav="jury">
-          <span class="nav-ic">🎲</span><span>Pioche Jury (Oral)</span>
+          <span class="nav-ic" data-icon="dice"></span><span>Pioche Jury</span>
         </button>
         <button type="button" class="nav-item" data-nav="occlusion">
-          <span class="nav-ic">🖼️</span><span>Occlusion d'images</span>
+          <span class="nav-ic" data-icon="image"></span><span>Occlusion d'images</span>
         </button>
         <button type="button" class="nav-item" data-nav="stats">
-          <span class="nav-ic">📊</span><span>Réglages & Backup</span>
+          <span class="nav-ic" data-icon="sliders"></span><span>Réglages & Backup</span>
         </button>
       </nav>
 
@@ -80,20 +86,24 @@
     <!-- Main Workspace -->
     <main class="main-view" id="main-view"></main>
 
-    <!-- Mobile Bottom Bar -->
-    <nav class="mobile-bottom-nav">
-      <button type="button" class="mb-item active" data-nav="dashboard"><span>🏠</span><small>Accueil</small></button>
-      <button type="button" class="mb-item" data-nav="queue"><span>⚡</span><small>FSRS</small></button>
-      <button type="button" class="mb-item" data-nav="jury"><span>🎲</span><small>Jury</small></button>
-      <button type="button" class="mb-item" data-nav="occlusion"><span>🖼️</span><small>Occlusion</small></button>
-      <button type="button" class="mb-item" data-nav="stats"><span>📊</span><small>Réglages</small></button>
+    <!-- Full-bleed Mobile Bottom Tab Bar -->
+    <nav class="mobile-bottom-nav" id="mobile-bottom-nav">
+      <button type="button" class="mb-item active" data-nav="dashboard"><span class="mb-ic" data-icon="home"></span><small>Accueil</small></button>
+      <button type="button" class="mb-item" data-nav="queue"><span class="mb-ic" data-icon="zap"></span><small>FSRS</small></button>
+      <button type="button" class="mb-item" data-nav="jury"><span class="mb-ic" data-icon="dice"></span><small>Jury</small></button>
+      <button type="button" class="mb-item" data-nav="occlusion"><span class="mb-ic" data-icon="image"></span><small>Images</small></button>
+      <button type="button" class="mb-item" data-nav="stats"><span class="mb-ic" data-icon="sliders"></span><small>Réglages</small></button>
     </nav>
   </div>
 
-  <!-- Global Search Modal (Ctrl+K) -->
+  <!-- Full-screen Search Overlay -->
   <div class="modal-overlay" id="search-modal">
     <div class="search-modal-card">
-      <input type="text" id="global-search-input" class="search-modal-input" placeholder="Chercher une fiche, un symptôme, un médicament… (Échap)" />
+      <div class="search-modal-top">
+        <span class="search-modal-ic" data-icon="search"></span>
+        <input type="text" id="global-search-input" class="search-modal-input" placeholder="Chercher une fiche, un symptôme, un médicament…" />
+        <button type="button" class="icon-btn-sm" id="btn-close-search" aria-label="Fermer"></button>
+      </div>
       <div class="search-modal-results" id="global-search-results"></div>
     </div>
   </div>
@@ -109,9 +119,10 @@
   <!-- Toast -->
   <div class="toast" id="toast"></div>
 
-  <!-- Data & App Scripts -->
+  <!-- Scripts -->
   <script src="./data/pedi.js"></script>
   <script src="./data/illus-manifest.js"></script>
+  <script src="./js/icons.js"></script>
   <script src="./js/fsrs.js"></script>
   <script src="./js/store.js"></script>
   <script src="./js/fx.js"></script>

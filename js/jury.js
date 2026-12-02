@@ -122,8 +122,8 @@ window.Jury = (function () {
             <h1>Pioche Jury — 24 Fiches de Pédicurie</h1>
             <p>Comme le jour de l'examen : le jury tire une fiche au sort. Tu récites d'abord le <strong>plan en 8 parties</strong>, puis chaque partie par cœur. Tous tes oublis sont <strong>automatiquement renvoyés dans ta file FSRS du jour</strong>.</p>
             <div class="jury-draw-actions">
-              <button type="button" class="btn primary lg" id="btn-draw-all">🎲 Tirer une fiche au sort (1 à 24)</button>
-              <button type="button" class="btn secondary lg" id="btn-draw-weak">🎯 Piocher parmi mes fiches faibles</button>
+              <button type="button" class="btn primary lg" id="btn-draw-all">${window.Icons.get('dice', 17)} Tirer une fiche au sort (1 à 24)</button>
+              <button type="button" class="btn secondary lg" id="btn-draw-weak">${window.Icons.get('target', 17)} Piocher mes fiches faibles</button>
             </div>
             <div class="jury-manual-pick">
               <span class="muted-sm">Ou choisir une fiche précise :</span>
@@ -345,8 +345,8 @@ window.Jury = (function () {
           </div>
 
           <div class="empty-actions">
-            ${missed.length ? `<button type="button" class="btn primary" id="btn-drill-missed">⚡ Réviser mes ${missed.length} oublis en Cloze</button>` : ''}
-            <button type="button" class="btn secondary" id="btn-draw-next">🎲 Piocher une nouvelle fiche</button>
+            ${missed.length ? `<button type="button" class="btn primary" id="btn-drill-missed">${window.Icons.get('zap', 16)} Réviser mes ${missed.length} oublis en Cloze</button>` : ''}
+            <button type="button" class="btn secondary" id="btn-draw-next">${window.Icons.get('dice', 16)} Piocher une nouvelle fiche</button>
             <button type="button" class="btn ghost" id="btn-open-fiche-after">Revoir la fiche</button>
           </div>
         </div>

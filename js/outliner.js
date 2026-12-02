@@ -90,7 +90,7 @@ window.Outliner = (function () {
             </button>`;
         }).join('')}
         <button type="button" class="jump-pill mode-mask-pill ${maskOralMode ? 'active' : ''}" id="btn-toggle-mask-oral" title="Cacher les mots-clés directement dans la fiche">
-          ${maskOralMode ? '👁️ Tout afficher' : '🙈 Cache-Oral'}
+          ${maskOralMode ? `${window.Icons.get('eye', 14)} Tout afficher` : `${window.Icons.get('eyeOff', 14)} Cache-Oral`}
         </button>
       </div>
     `;
@@ -142,7 +142,7 @@ window.Outliner = (function () {
       return `
         <div class="rem-node ${isCollapsed ? 'collapsed' : ''}" id="part-node-${idx}" data-node-id="${nodeId}">
           <div class="rem-node-header">
-            <button type="button" class="collapse-btn" data-toggle-node="${nodeId}" aria-label="Plier / déplier">${isCollapsed ? '▸' : '▾'}</button>
+            <button type="button" class="collapse-btn" data-toggle-node="${nodeId}" aria-label="Plier / déplier">${isCollapsed ? window.Icons.get('chevronRight', 15) : window.Icons.get('chevronDown', 15)}</button>
             <span class="part-num">${idx + 1}</span>
             <div class="part-head-text" data-toggle-node="${nodeId}">
               <span class="part-title">${esc(p.title)}</span>
@@ -247,8 +247,8 @@ window.Outliner = (function () {
               <span class="mastery-label">${stats.masteryPct}% maîtrisé · ${stats.due} à revoir · ${stats.total} cartes</span>
             </div>
             <div class="doc-cta-row">
-              <button type="button" class="btn primary" id="btn-review-fiche">⚡ Réviser cette fiche (${stats.due || stats.total})</button>
-              <button type="button" class="btn secondary" id="btn-jury-fiche">🎲 Oral blanc</button>
+              <button type="button" class="btn primary" id="btn-review-fiche">${window.Icons.get('zap', 15)} Réviser (${stats.due || stats.total})</button>
+              <button type="button" class="btn secondary" id="btn-jury-fiche">${window.Icons.get('dice', 15)} Oral blanc</button>
               <button type="button" class="btn ghost" id="btn-expand-all">Déplier</button>
               <button type="button" class="btn ghost" id="btn-collapse-all">Plier</button>
             </div>
@@ -282,7 +282,7 @@ window.Outliner = (function () {
         if (node) {
           node.classList.remove('collapsed');
           const cBtn = node.querySelector('.collapse-btn');
-          if (cBtn) cBtn.textContent = '▾';
+          if (cBtn) cBtn.innerHTML = window.Icons.get('chevronDown', 15);
           node.scrollIntoView({ behavior: 'smooth', block: 'start' });
           node.classList.add('flash-highlight');
           setTimeout(() => node.classList.remove('flash-highlight'), 700);

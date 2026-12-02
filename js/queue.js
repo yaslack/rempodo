@@ -229,7 +229,7 @@ window.Queue = (function () {
     resetCardUI();
     state.animClass = 'card-enter';
     window.FX && window.FX.pop();
-    window.App.toast('↩ Dernière carte annulée');
+    window.App.toast('Dernière carte annulée');
     render(container);
   }
 
@@ -265,7 +265,7 @@ window.Queue = (function () {
           <div class="fc-eyebrow-row">
             <span class="fc-eyebrow">Fil conducteur en 8 parties</span>
             <button class="btn-xs subtle" id="btn-toggle-plan-mode" type="button">
-              ${hideTitles ? '🙈 Titres cachés' : '👁️ Titres visibles (mots-clés cachés)'}
+              ${hideTitles ? `${window.Icons.get('eyeOff', 14)} Titres cachés` : `${window.Icons.get('eye', 14)} Titres visibles`}
             </button>
           </div>
           <h2 class="fc-title">Fiche #${String(card.ficheNum).padStart(2, '0')} — ${esc(card.ficheTitle)}</h2>
@@ -449,13 +449,13 @@ window.Queue = (function () {
         const rot = Math.max(-10, Math.min(10, dx / 22));
         shell.style.transform = `translate3d(${dx * 0.65}px, ${dy * 0.15}px, 0) rotate(${rot}deg)`;
         if (badge) {
-          if (dx < -45) { badge.textContent = '✗ À revoir'; badge.className = 'swipe-stamp show again'; }
-          else if (dx > 45) { badge.textContent = '✓ Bien'; badge.className = 'swipe-stamp show good'; }
+          if (dx < -45) { badge.innerHTML = `${window.Icons.get('x', 14)} À revoir`; badge.className = 'swipe-stamp show again'; }
+          else if (dx > 45) { badge.innerHTML = `${window.Icons.get('check', 14)} Bien`; badge.className = 'swipe-stamp show good'; }
           else { badge.className = 'swipe-stamp'; }
         }
       } else if (dy < -40) {
         shell.style.transform = `translate3d(0, ${dy * 0.45}px, 0)`;
-        if (badge) { badge.textContent = '⚡ Facile'; badge.className = 'swipe-stamp show easy'; }
+        if (badge) { badge.innerHTML = `${window.Icons.get('zap', 14)} Facile`; badge.className = 'swipe-stamp show easy'; }
       }
     });
 
@@ -511,8 +511,8 @@ window.Queue = (function () {
           </button>
         </div>
         <div class="queue-progress-meta">
-          ${state.undoStack.length ? `<button type="button" class="btn-xs ghost" id="btn-undo-card" title="Annuler la dernière carte (Ctrl+Z)">↩ Annuler</button>` : ''}
-          <button type="button" class="btn-xs ghost" id="btn-zen-toggle" title="Mode Zen sans distraction">${isZen ? '✕ Quitter Zen' : '⛶ Zen'}</button>
+          ${state.undoStack.length ? `<button type="button" class="btn-xs ghost" id="btn-undo-card" title="Annuler la dernière carte (Ctrl+Z)">${window.Icons.get('undo', 14)} Annuler</button>` : ''}
+          <button type="button" class="btn-xs ghost" id="btn-zen-toggle" title="Mode Zen sans distraction">${isZen ? `${window.Icons.get('minimize', 14)} Quitter` : `${window.Icons.get('expand', 14)} Zen`}</button>
           <span><strong>${totalLeft}</strong> restante${totalLeft > 1 ? 's' : ''}</span>
         </div>
       </div>
@@ -524,16 +524,16 @@ window.Queue = (function () {
         <div class="queue-page">
           ${filterBar}
           <div class="empty-queue-card card-enter">
-            <div class="empty-emoji">🎉</div>
-            <h2>${state.sessionReviewed > 0 ? 'Session terminée !' : 'Tout est à jour !'}</h2>
+            <div class="empty-icon-wrap">${window.Icons.get('trophy', 26)}</div>
+            <h2>${state.sessionReviewed > 0 ? 'Session terminée' : 'Tout est à jour'}</h2>
             <p>${state.sessionReviewed > 0
               ? `Bravo : tu viens de réviser <strong>${state.sessionReviewed} carte${state.sessionReviewed > 1 ? 's' : ''}</strong>. L'algorithme FSRS les reprogrammera pile avant que tu les oublies.`
               : `Aucune carte due pour ce filtre aujourd'hui.`
             }</p>
             <div class="empty-actions">
-              <button class="btn primary" id="btn-cram-now">Continuer en révision libre (Cram)</button>
-              <button class="btn secondary" id="btn-go-jury">🎲 Passer en Pioche Jury</button>
-              <button class="btn ghost" id="btn-go-dash">Retour au tableau de bord</button>
+              <button class="btn primary" id="btn-cram-now">Continuer en révision libre</button>
+              <button class="btn secondary" id="btn-go-jury">${window.Icons.get('dice', 16)} Pioche Jury</button>
+              <button class="btn ghost" id="btn-go-dash">Accueil</button>
             </div>
           </div>
         </div>
@@ -565,7 +565,7 @@ window.Queue = (function () {
               <span class="type-badge type-${esc(card.type)}">${renderTypeLabel(card.type)}</span>
               <span>${esc(card.breadcrumb)}</span>
             </div>
-            <button type="button" class="btn-xs ghost" id="btn-open-doc" title="Ouvrir la fiche complète">Fiche ↗</button>
+            <button type="button" class="btn-xs ghost" id="btn-open-doc" title="Ouvrir la fiche complète">Fiche ${window.Icons.get('arrowUpRight', 13)}</button>
           </div>
 
           <div class="fc-body" id="fc-body-tap">
