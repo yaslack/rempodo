@@ -607,6 +607,7 @@ body.zen-mode .queue-page { max-width: 820px; }
 .jury-topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 10px 14px; margin-bottom: 12px; }
 .jury-drawn-pill { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; }
 .jury-timer-box { display: flex; align-items: center; gap: 8px; }
+.jury-timer-box.over #jury-timer-val { color: var(--rose); font-weight: 800; }
 .timer-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rose); }
 .timer-dot.paused { background: var(--muted); }
 .jury-step-dots { display: flex; gap: 5px; justify-content: center; margin-bottom: 12px; }

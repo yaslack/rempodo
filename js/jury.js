@@ -4,6 +4,7 @@
 window.Jury = (function () {
   let session = null;
   let timerId = null;
+  const EXAM_SEC = 15 * 60; // livret 2025 : 5 min de préparation puis 15 min d'épreuve
 
   function esc(s) { return window.Deck.escapeHtml(s); }
 
@@ -49,6 +50,7 @@ window.Jury = (function () {
         session.elapsedSec++;
         const el = document.getElementById('jury-timer-val');
         if (el) el.textContent = formatTime(session.elapsedSec);
+        el?.closest('.jury-timer-box')?.classList.toggle('over', session.elapsedSec > EXAM_SEC);
       }
     }, 1000);
 
@@ -120,7 +122,7 @@ window.Jury = (function () {
           <div class="jury-hero card-enter">
             <div class="jury-badge">Simulation d'examen oral</div>
             <h1>Pioche Jury — 24 Fiches de Pédicurie</h1>
-            <p>Comme le jour de l'examen : le jury tire une fiche au sort. Tu récites d'abord le <strong>plan en 8 parties</strong>, puis chaque partie par cœur. Tous tes oublis sont <strong>automatiquement renvoyés dans ta file FSRS du jour</strong>.</p>
+            <p>Comme le jour de l'examen : le jury tire un sujet au sort, tu as <strong>5 min pour préparer</strong> puis <strong>15 min d'oral</strong>. Tu récites d'abord le <strong>plan en 8 parties</strong>, puis chaque partie par cœur. Tous tes oublis sont <strong>automatiquement renvoyés dans ta file FSRS du jour</strong>.</p>
             <div class="jury-draw-actions">
               <button type="button" class="btn primary lg" id="btn-draw-all">${window.Icons.get('dice', 17)} Tirer une fiche au sort (1 à 24)</button>
               <button type="button" class="btn secondary lg" id="btn-draw-weak">${window.Icons.get('target', 17)} Piocher mes fiches faibles</button>
@@ -169,9 +171,9 @@ window.Jury = (function () {
           <span class="cat-pill cat-${esc(f.cat)}">${esc(f.catName)}</span>
           <strong>Fiche #${String(f.n).padStart(2, '0')} — ${esc(f.title)}</strong>
         </div>
-        <div class="jury-timer-box">
+        <div class="jury-timer-box ${session.elapsedSec > EXAM_SEC ? 'over' : ''}">
           <span class="timer-dot ${session.paused ? 'paused' : ''}"></span>
-          <span id="jury-timer-val" class="mono">${formatTime(session.elapsedSec)}</span>
+          <span id="jury-timer-val" class="mono">${formatTime(session.elapsedSec)}</span><span class="mono muted-sm">/15:00</span>
           ${session.phase !== 'summary' ? `<button type="button" class="btn-xs ghost" id="btn-jury-pause">${session.paused ? 'Reprendre' : 'Pause'}</button>` : ''}
           <button type="button" class="btn-xs ghost" id="btn-jury-quit">Quitter</button>
         </div>
@@ -185,7 +187,7 @@ window.Jury = (function () {
           <div class="jury-stage-card card-enter">
             <div class="fc-eyebrow">Étape 1 / 2 — Annonce du plan au jury</div>
             <h2>Récite les 8 parties du plan pour : ${esc(f.title)}</h2>
-            <p class="muted-sm">Énonce les 8 titres dans l'ordre dans ta tête ou à voix haute, puis vérifie (<kbd>Espace</kbd>).</p>
+            <p class="muted-sm">Énonce les 8 titres dans l'ordre dans ta tête ou à voix haute, puis vérifie<span class="kbd-hint"> (<kbd>Espace</kbd>)</span>.</p>
 
             ${session.planRevealed ? `
               <div class="plan-steps-list" style="margin:18px 0;">
