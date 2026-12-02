@@ -570,19 +570,7 @@ window.App = (function () {
     applyTheme();
   }
 
-  // iOS home-screen app (black-translucent status bar): the viewport is reported
-  // ~1 status-bar shorter than the screen, which left a gap under the bottom nav.
-  // The standalone app always fills the screen, so size the shell from the screen.
-  function fitIosStandalone() {
-    if (!navigator.standalone) return;
-    const land = innerWidth > innerHeight;
-    const h = land ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
-    document.documentElement.style.setProperty('--app-h', h + 'px');
-  }
-
   function init() {
-    fitIosStandalone();
-    addEventListener('resize', fitIosStandalone);
     hydrateStaticIcons();
     applyTheme();
 
