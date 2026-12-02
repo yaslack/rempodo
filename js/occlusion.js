@@ -107,7 +107,7 @@ window.Occlusion = (function () {
             ` : `
               <div class="occ-picker">
                 <div class="occ-picker-head">
-                  <h3>1. Choisis une image de tes 24 fiches ou importe une photo</h3>
+                  <h3>1. Choisis une image de tes fiches ou importe une photo</h3>
                   <label class="btn secondary file-label">
                     Importer une image (PC / mobile)
                     <input type="file" id="occ-file-upload" accept="image/*" hidden />

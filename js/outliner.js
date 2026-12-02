@@ -238,7 +238,7 @@ window.Outliner = (function () {
           <div class="doc-header-info">
             <div class="doc-meta-row">
               <span class="cat-pill cat-${esc(fiche.cat)}">${esc(fiche.catName)}</span>
-              <span class="num-pill">Fiche #${String(fiche.n).padStart(2, '0')} / 24</span>
+              <span class="num-pill">Fiche #${String(fiche.n).padStart(2, '0')} / ${window.PEDI.length}</span>
               <span class="plan-pill">Plan officiel · 8 parties</span>
             </div>
             <h1 class="doc-title">${esc(fiche.title)}</h1>

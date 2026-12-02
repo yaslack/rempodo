@@ -1,6 +1,6 @@
 # RemPodo — Pédicurie Par Cœur (FSRS & Oral)
 
-Application web hors-ligne (PWA) façon **RemNote Pro** (100 % gratuite) dédiée à la mémorisation par cœur et à l'oral des **24 fiches de pédicurie** (toutes alignées sur le plan officiel en 8 parties).
+Application web hors-ligne (PWA) façon **RemNote Pro** (100 % gratuite) dédiée à la mémorisation par cœur et à l'oral des **25 fiches de pédicurie** (24 + onychogryphose) (toutes alignées sur le plan officiel en 8 parties).
 
 ## Fonctionnalités
 - **Outliner hiérarchique façon RemNote** : arborescence pliable des 8 parties par fiche, *« Ce que je dis à l'oral »*, 475 illustrations & photos cliniques, quiz, livret complet, et ajout inline de cartes (`Question >> Réponse`, `A <> B`, `{{cloze}}`).

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rempodo-v5';
+const CACHE_NAME = 'rempodo-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const CORE_ASSETS = [
   './manifest.webmanifest',
   './icon.svg',
   './data/pedi.js',
+  './data/pedi-25.js',
   './data/illus-manifest.js',
   './js/icons.js',
   './js/fsrs.js',

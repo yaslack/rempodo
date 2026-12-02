@@ -493,7 +493,7 @@ window.Queue = (function () {
       <div class="queue-toolbar">
         <div class="queue-filters">
           <select id="q-fiche-filter" class="select-sm" title="Filtrer par fiche">
-            <option value="all" ${state.ficheId === 'all' ? 'selected' : ''}>Toutes les 24 fiches</option>
+            <option value="all" ${state.ficheId === 'all' ? 'selected' : ''}>Toutes les ${window.PEDI.length} fiches</option>
             ${window.PEDI.map((f) => `<option value="${esc(f.id)}" ${state.ficheId === f.id ? 'selected' : ''}>#${String(f.n).padStart(2, '0')} ${esc(f.title)}</option>`).join('')}
           </select>
           <select id="q-type-filter" class="select-sm" title="Filtrer par type de carte">

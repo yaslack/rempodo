@@ -165,7 +165,7 @@ window.App = (function () {
           <div class="focus-main" data-open-fiche="${esc(focus.id)}">
             ${cover ? `<img src="${esc(cover)}" alt="" class="focus-thumb"/>` : ''}
             <div class="focus-meta">
-              <span class="num-pill">#${String(focus.n).padStart(2, '0')} / 24</span>
+              <span class="num-pill">#${String(focus.n).padStart(2, '0')} / ${window.PEDI.length}</span>
               <h2>${esc(focus.title)}</h2>
               <p>${why}</p>
               <div class="focus-bar"><span style="width:${st.masteryPct}%"></span></div>
@@ -177,7 +177,7 @@ window.App = (function () {
             <button type="button" class="btn secondary" id="focus-oral">${ic('mic', 15)} Oral blanc</button>
           </div>
         </section>`;
-    })() : `<section class="focus-card done"><div class="focus-label">${ic('trophy', 14)} Les 24 fiches sont sues — garde le rythme avec la Pioche Jury.</div></section>`;
+    })() : `<section class="focus-card done"><div class="focus-label">${ic('trophy', 14)} Les ${window.PEDI.length} fiches sont sues — garde le rythme avec la Pioche Jury.</div></section>`;
 
     const fichesCardsHtml = (window.PEDI || []).map((f) => {
       const st = ficheStats.get(f.id);
@@ -206,7 +206,7 @@ window.App = (function () {
             ${examBanner}
             <h1>Pédicurie par cœur</h1>
             <div class="fiches-progress">
-              <div class="fp-head"><strong>${fichesSues}<small>/24</small></strong> fiches sues</div>
+              <div class="fp-head"><strong>${fichesSues}<small>/${window.PEDI.length}</small></strong> fiches sues</div>
               <div class="fp-track">${(window.PEDI || []).map((f) => {
                 const m = ficheStats.get(f.id).masteryPct;
                 return `<span class="fp-seg ${m >= MASTERED ? 'ok' : m > 0 ? 'mid' : ''}" title="#${f.n} ${esc(f.title)} · ${m}%"></span>`;
@@ -274,7 +274,7 @@ window.App = (function () {
 
         <section class="dash-section">
           <div class="dash-section-head">
-            <h2>Les 24 Fiches</h2>
+            <h2>Les ${window.PEDI.length} fiches</h2>
             <div class="cat-filter-pills">
               <button type="button" class="pill-btn active" data-dash-cat="all">Toutes</button>
               <button type="button" class="pill-btn" data-dash-cat="peau">Peau</button>

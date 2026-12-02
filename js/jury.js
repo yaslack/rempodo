@@ -4,7 +4,7 @@
 window.Jury = (function () {
   let session = null;
   let timerId = null;
-  const EXAM_SEC = 15 * 60; // livret 2025 : 5 min de préparation puis 15 min d'épreuve
+  const EXAM_SEC = 15 * 60; // livret 2025 : 15 min d'épreuve, on parle directement
 
   function esc(s) { return window.Deck.escapeHtml(s); }
 
@@ -121,10 +121,10 @@ window.Jury = (function () {
         <div class="jury-page">
           <div class="jury-hero card-enter">
             <div class="jury-badge">Simulation d'examen oral</div>
-            <h1>Pioche Jury — 24 Fiches de Pédicurie</h1>
-            <p>Comme le jour de l'examen : le jury tire un sujet au sort, tu as <strong>5 min pour préparer</strong> puis <strong>15 min d'oral</strong>. Tu récites d'abord le <strong>plan en 8 parties</strong>, puis chaque partie par cœur. Tous tes oublis sont <strong>automatiquement renvoyés dans ta file FSRS du jour</strong>.</p>
+            <h1>Pioche Jury — ${window.PEDI.length} fiches de pédicurie</h1>
+            <p>Comme le jour de l'examen : le jury tire un sujet au sort et tu parles <strong>directement</strong>, <strong>15 min d'oral</strong>. Tu récites d'abord le <strong>plan en 8 parties</strong>, puis chaque partie par cœur. Tous tes oublis sont <strong>automatiquement renvoyés dans ta file FSRS du jour</strong>.</p>
             <div class="jury-draw-actions">
-              <button type="button" class="btn primary lg" id="btn-draw-all">${window.Icons.get('dice', 17)} Tirer une fiche au sort (1 à 24)</button>
+              <button type="button" class="btn primary lg" id="btn-draw-all">${window.Icons.get('dice', 17)} Tirer une fiche au sort (1 à ${window.PEDI.length})</button>
               <button type="button" class="btn secondary lg" id="btn-draw-weak">${window.Icons.get('target', 17)} Piocher mes fiches faibles</button>
             </div>
             <div class="jury-manual-pick">
