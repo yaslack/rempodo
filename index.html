@@ -7,18 +7,24 @@
   <meta name="theme-color" content="#4F46E5" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <div class="app-shell">
     <!-- Mobile top header -->
     <header class="mobile-header">
-      <button class="icon-btn" id="btn-mobile-menu" aria-label="Menu">☰</button>
+      <button type="button" class="icon-btn" id="btn-mobile-menu" aria-label="Menu">☰</button>
       <div class="brand-inline">
         <img src="./icon.svg" alt="" width="24" height="24" />
         <span>RemPodo</span>
       </div>
-      <button class="icon-btn" id="btn-open-search-mob" onclick="document.getElementById('btn-open-search').click()" aria-label="Rechercher">🔍</button>
+      <div class="mobile-header-right">
+        <button type="button" class="icon-btn" onclick="document.getElementById('btn-theme-toggle').click()" aria-label="Thème">🌓</button>
+        <button type="button" class="icon-btn" onclick="document.getElementById('btn-open-search').click()" aria-label="Rechercher">🔍</button>
+      </div>
     </header>
 
     <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
@@ -34,28 +40,29 @@
           </div>
         </div>
         <div class="sidebar-top-btns">
-          <button class="icon-btn-sm" id="btn-open-search" title="Rechercher (Ctrl+K)">🔍</button>
-          <button class="icon-btn-sm" id="btn-theme-toggle" title="Mode clair / sombre">🌙</button>
+          <button type="button" class="icon-btn-sm" id="btn-open-search" title="Rechercher (Ctrl+K)">🔍</button>
+          <button type="button" class="icon-btn-sm" id="btn-sound-toggle" title="Activer / couper les sons tactiles">🔊</button>
+          <button type="button" class="icon-btn-sm" id="btn-theme-toggle" title="Mode clair / sombre">🌙</button>
         </div>
       </div>
 
       <div id="sidebar-exam-countdown" class="sidebar-exam-box"></div>
 
       <nav class="sidebar-nav">
-        <button class="nav-item active" data-nav="dashboard">
+        <button type="button" class="nav-item active" data-nav="dashboard">
           <span class="nav-ic">🏠</span><span>Tableau de bord</span>
         </button>
-        <button class="nav-item" data-nav="queue">
+        <button type="button" class="nav-item" data-nav="queue">
           <span class="nav-ic">⚡</span><span>File de révision FSRS</span>
           <span class="nav-badge" id="nav-due-badge">0</span>
         </button>
-        <button class="nav-item" data-nav="jury">
+        <button type="button" class="nav-item" data-nav="jury">
           <span class="nav-ic">🎲</span><span>Pioche Jury (Oral)</span>
         </button>
-        <button class="nav-item" data-nav="occlusion">
+        <button type="button" class="nav-item" data-nav="occlusion">
           <span class="nav-ic">🖼️</span><span>Occlusion d'images</span>
         </button>
-        <button class="nav-item" data-nav="stats">
+        <button type="button" class="nav-item" data-nav="stats">
           <span class="nav-ic">📊</span><span>Réglages & Backup</span>
         </button>
       </nav>
@@ -75,18 +82,18 @@
 
     <!-- Mobile Bottom Bar -->
     <nav class="mobile-bottom-nav">
-      <button class="mb-item active" data-nav="dashboard"><span>🏠</span><small>Accueil</small></button>
-      <button class="mb-item" data-nav="queue"><span>⚡</span><small>FSRS</small></button>
-      <button class="mb-item" data-nav="jury"><span>🎲</span><small>Jury</small></button>
-      <button class="mb-item" data-nav="occlusion"><span>🖼️</span><small>Occlusion</small></button>
-      <button class="mb-item" data-nav="stats"><span>📊</span><small>Réglages</small></button>
+      <button type="button" class="mb-item active" data-nav="dashboard"><span>🏠</span><small>Accueil</small></button>
+      <button type="button" class="mb-item" data-nav="queue"><span>⚡</span><small>FSRS</small></button>
+      <button type="button" class="mb-item" data-nav="jury"><span>🎲</span><small>Jury</small></button>
+      <button type="button" class="mb-item" data-nav="occlusion"><span>🖼️</span><small>Occlusion</small></button>
+      <button type="button" class="mb-item" data-nav="stats"><span>📊</span><small>Réglages</small></button>
     </nav>
   </div>
 
   <!-- Global Search Modal (Ctrl+K) -->
   <div class="modal-overlay" id="search-modal">
     <div class="search-modal-card">
-      <input type="text" id="global-search-input" class="search-modal-input" placeholder="Chercher une fiche, un symptôme, un médicament… (Échap pour fermer)" />
+      <input type="text" id="global-search-input" class="search-modal-input" placeholder="Chercher une fiche, un symptôme, un médicament… (Échap)" />
       <div class="search-modal-results" id="global-search-results"></div>
     </div>
   </div>
@@ -107,6 +114,7 @@
   <script src="./data/illus-manifest.js"></script>
   <script src="./js/fsrs.js"></script>
   <script src="./js/store.js"></script>
+  <script src="./js/fx.js"></script>
   <script src="./js/deck.js"></script>
   <script src="./js/outliner.js"></script>
   <script src="./js/queue.js"></script>

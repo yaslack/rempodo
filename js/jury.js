@@ -1,5 +1,5 @@
 /**
- * RemPodo Pioche Jury — Realistic Oral Exam Simulator synced directly to FSRS!
+ * RemPodo Pioche Jury — Smooth auto-scrolling oral exam simulator synced to FSRS
  */
 window.Jury = (function () {
   let session = null;
@@ -8,16 +8,23 @@ window.Jury = (function () {
   function esc(s) { return window.Deck.escapeHtml(s); }
 
   function stopTimer() {
-    if (timerId) {
-      clearInterval(timerId);
-      timerId = null;
-    }
+    if (timerId) { clearInterval(timerId); timerId = null; }
   }
 
   function formatTime(sec) {
-    const m = Math.floor(sec / 60);
-    const s = sec % 60;
-    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+  }
+
+  function smoothTop() {
+    const main = document.getElementById('main-view');
+    if (main) main.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function smoothToRating(container) {
+    requestAnimationFrame(() => {
+      const el = container.querySelector('.jury-rate-row');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
   }
 
   function startFiche(ficheId, container) {
@@ -26,16 +33,15 @@ window.Jury = (function () {
     if (!fiche) return;
     session = {
       fiche,
-      phase: 'plan', // 'plan' | 'parts' | 'summary'
+      phase: 'plan',
       planRevealed: false,
-      planRating: null, // 'ok' | 'mid' | 'miss'
+      planRating: null,
       partIdx: 0,
       partRevealed: false,
       partShowHint: false,
       partRatings: Array(fiche.parts.length).fill(null),
       elapsedSec: 0,
-      paused: false,
-      synced: false
+      paused: false
     };
 
     timerId = setInterval(() => {
@@ -46,7 +52,8 @@ window.Jury = (function () {
       }
     }, 1000);
 
-    if (container) render(container);
+    window.FX && window.FX.pop();
+    if (container) { render(container); smoothTop(); }
   }
 
   function drawRandom(mode, container) {
@@ -54,29 +61,22 @@ window.Jury = (function () {
     let pool = all;
     if (mode === 'weak') {
       const cards = window.Deck.getAllCards();
-      const scored = all.map((f) => {
-        const fc = cards.filter((c) => c.ficheId === f.id);
-        return { f, pct: window.Deck.computeStats(fc).masteryPct };
-      });
-      const weak = scored.filter((x) => x.pct < 65).map((x) => x.f);
+      const weak = all.filter((f) => window.Deck.computeStats(cards.filter((c) => c.ficheId === f.id)).masteryPct < 65);
       if (weak.length) pool = weak;
     }
-    const chosen = pool[Math.floor(Math.random() * pool.length)];
-    startFiche(chosen.id, container);
+    startFiche(pool[Math.floor(Math.random() * pool.length)].id, container);
   }
 
   function finishSession(container) {
     stopTimer();
     session.phase = 'summary';
 
-    // Score out of 20: Plan (4 pts) + 8 parts (2 pts each = 16 pts)
     const pts = (r) => (r === 'ok' ? 1 : r === 'mid' ? 0.5 : 0);
     const planPts = pts(session.planRating) * 4;
     const partsPts = session.partRatings.reduce((acc, r) => acc + pts(r) * 2, 0);
     const score20 = Math.round((planPts + partsPts) * 2) / 2;
 
     const missedParts = [];
-    // Sync directly into FSRS!
     if (session.planRating === 'miss' || session.planRating === 'mid') {
       window.Store.scheduleForToday(`plan_${session.fiche.id}`);
     } else if (session.planRating === 'ok') {
@@ -95,7 +95,6 @@ window.Jury = (function () {
 
     session.score20 = score20;
     session.missedParts = missedParts;
-    session.synced = true;
 
     window.Store.addJurySession({
       ficheId: session.fiche.id,
@@ -108,6 +107,8 @@ window.Jury = (function () {
     });
 
     render(container);
+    smoothTop();
+    if (score20 >= 15) window.FX && window.FX.celebrate();
   }
 
   function render(container) {
@@ -116,13 +117,13 @@ window.Jury = (function () {
     if (!session) {
       container.innerHTML = `
         <div class="jury-page">
-          <div class="jury-hero">
+          <div class="jury-hero card-enter">
             <div class="jury-badge">Simulation d'examen oral</div>
             <h1>Pioche Jury — 24 Fiches de Pédicurie</h1>
-            <p>Comme le jour de l'examen : le jury tire une fiche au sort. Tu récites d'abord le <strong>plan en 8 parties</strong>, puis tu développes chaque partie par cœur. Tous tes oublis sont <strong>automatiquement renvoyés dans ta file FSRS du jour</strong>.</p>
+            <p>Comme le jour de l'examen : le jury tire une fiche au sort. Tu récites d'abord le <strong>plan en 8 parties</strong>, puis chaque partie par cœur. Tous tes oublis sont <strong>automatiquement renvoyés dans ta file FSRS du jour</strong>.</p>
             <div class="jury-draw-actions">
-              <button class="btn primary lg" id="btn-draw-all">🎲 Tirer une fiche au sort (1 à 24)</button>
-              <button class="btn secondary lg" id="btn-draw-weak">🎯 Piocher parmi mes fiches faibles</button>
+              <button type="button" class="btn primary lg" id="btn-draw-all">🎲 Tirer une fiche au sort (1 à 24)</button>
+              <button type="button" class="btn secondary lg" id="btn-draw-weak">🎯 Piocher parmi mes fiches faibles</button>
             </div>
             <div class="jury-manual-pick">
               <span class="muted-sm">Ou choisir une fiche précise :</span>
@@ -134,7 +135,7 @@ window.Jury = (function () {
           </div>
 
           ${history.length ? `
-            <section class="doc-section" style="margin-top:24px;">
+            <section class="doc-section" style="margin-top:20px;">
               <h3>Derniers oraux blancs</h3>
               <div class="jury-history-list">
                 ${history.map((h) => `
@@ -171,8 +172,8 @@ window.Jury = (function () {
         <div class="jury-timer-box">
           <span class="timer-dot ${session.paused ? 'paused' : ''}"></span>
           <span id="jury-timer-val" class="mono">${formatTime(session.elapsedSec)}</span>
-          ${session.phase !== 'summary' ? `<button class="btn-xs ghost" id="btn-jury-pause">${session.paused ? 'Reprendre' : 'Pause'}</button>` : ''}
-          <button class="btn-xs ghost" id="btn-jury-quit">Quitter</button>
+          ${session.phase !== 'summary' ? `<button type="button" class="btn-xs ghost" id="btn-jury-pause">${session.paused ? 'Reprendre' : 'Pause'}</button>` : ''}
+          <button type="button" class="btn-xs ghost" id="btn-jury-quit">Quitter</button>
         </div>
       </div>
     `;
@@ -181,31 +182,29 @@ window.Jury = (function () {
       container.innerHTML = `
         <div class="jury-page">
           ${topBar}
-          <div class="jury-stage-card">
+          <div class="jury-stage-card card-enter">
             <div class="fc-eyebrow">Étape 1 / 2 — Annonce du plan au jury</div>
             <h2>Récite les 8 parties du plan pour : ${esc(f.title)}</h2>
-            <p class="muted-sm">Énonce les 8 titres dans l'ordre dans ta tête ou à voix haute, puis vérifie.</p>
+            <p class="muted-sm">Énonce les 8 titres dans l'ordre dans ta tête ou à voix haute, puis vérifie (<kbd>Espace</kbd>).</p>
 
             ${session.planRevealed ? `
               <div class="plan-steps-list" style="margin:18px 0;">
                 ${f.parts.map((p, i) => `
                   <div class="plan-step-row open">
                     <span class="plan-step-num">${i + 1}</span>
-                    <div class="plan-step-content">
-                      <strong>${esc(p.title)}</strong> <span class="muted-sm">(${esc(p.q)})</span>
-                    </div>
+                    <div class="plan-step-content"><strong>${esc(p.title)}</strong> <span class="muted-sm">(${esc(p.q)})</span></div>
                   </div>
                 `).join('')}
               </div>
               <div class="jury-rate-prompt">Comment s'est passée l'annonce du plan ?</div>
               <div class="jury-rate-row">
-                <button class="btn danger-soft" data-plan-rate="miss">✗ Oublié / dans le désordre</button>
-                <button class="btn warn-soft" data-plan-rate="mid">~ Hésitant</button>
-                <button class="btn success-soft" data-plan-rate="ok">✓ Plan parfait</button>
+                <button type="button" class="btn danger-soft" data-plan-rate="miss">1 · ✗ Oublié</button>
+                <button type="button" class="btn warn-soft" data-plan-rate="mid">2 · ~ Hésitant</button>
+                <button type="button" class="btn success-soft" data-plan-rate="ok">3 · ✓ Parfait</button>
               </div>
             ` : `
               <div style="margin-top:24px;">
-                <button class="btn primary lg" id="btn-reveal-plan">Vérifier le plan (8 parties)</button>
+                <button type="button" class="btn primary lg full-btn" id="btn-reveal-plan">Vérifier le plan (8 parties) <kbd>Espace</kbd></button>
               </div>
             `}
           </div>
@@ -215,7 +214,9 @@ window.Jury = (function () {
       bindTopBar(container);
       container.querySelector('#btn-reveal-plan')?.addEventListener('click', () => {
         session.planRevealed = true;
+        window.FX && window.FX.pop();
         render(container);
+        smoothToRating(container);
       });
       container.querySelectorAll('[data-plan-rate]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -223,7 +224,9 @@ window.Jury = (function () {
           session.phase = 'parts';
           session.partIdx = 0;
           session.partRevealed = false;
+          window.FX && window.FX.pop();
           render(container);
+          smoothTop();
         });
       });
       return;
@@ -241,12 +244,11 @@ window.Jury = (function () {
           <div class="jury-step-dots">
             ${f.parts.map((_, i) => {
               const r = session.partRatings[i];
-              const cls = i === idx ? 'current' : (r ? `rated-${r}` : '');
-              return `<span class="j-dot ${cls}" title="Partie ${i + 1}">${i + 1}</span>`;
+              return `<span class="j-dot ${i === idx ? 'current' : (r ? `rated-${r}` : '')}" title="Partie ${i + 1}">${i + 1}</span>`;
             }).join('')}
           </div>
 
-          <div class="jury-stage-card">
+          <div class="jury-stage-card card-enter">
             <div class="fc-eyebrow">Étape 2 / 2 — Exposé par cœur · Partie ${idx + 1} / ${f.parts.length}</div>
             <h2>${idx + 1}. ${esc(p.title)}</h2>
             <p class="muted-sm">${esc(p.q || '')} — Explique cette partie comme devant le jury.</p>
@@ -258,8 +260,8 @@ window.Jury = (function () {
                 </div>
               ` : ''}
               <div class="jury-part-actions">
-                <button class="btn primary lg" id="btn-reveal-part">Voir « Ce que je dis à l'oral »</button>
-                ${illus.length ? `<button class="btn ghost" id="btn-jury-hint">${session.partShowHint ? 'Masquer' : 'Afficher'} l'illustration indice</button>` : ''}
+                <button type="button" class="btn primary lg full-btn" id="btn-reveal-part">Voir « Ce que je dis à l'oral » <kbd>Espace</kbd></button>
+                ${illus.length ? `<button type="button" class="btn ghost" id="btn-jury-hint">${session.partShowHint ? 'Masquer' : 'Afficher'} l'illustration indice</button>` : ''}
               </div>
             ` : `
               <div class="oral-box" style="margin:16px 0;">
@@ -274,9 +276,9 @@ window.Jury = (function () {
               ` : ''}
               <div class="jury-rate-prompt">Auto-évaluation de cette partie (synchronisée avec FSRS) :</div>
               <div class="jury-rate-row">
-                <button class="btn danger-soft" data-part-rate="miss">✗ Oublié (→ FSRS prioritaire)</button>
-                <button class="btn warn-soft" data-part-rate="mid">~ Hésitant (→ à revoir)</button>
-                <button class="btn success-soft" data-part-rate="ok">✓ Maîtrisé</button>
+                <button type="button" class="btn danger-soft" data-part-rate="miss">1 · ✗ Oublié (→ FSRS)</button>
+                <button type="button" class="btn warn-soft" data-part-rate="mid">2 · ~ Hésitant</button>
+                <button type="button" class="btn success-soft" data-part-rate="ok">3 · ✓ Maîtrisé</button>
               </div>
             `}
           </div>
@@ -290,16 +292,21 @@ window.Jury = (function () {
       });
       container.querySelector('#btn-reveal-part')?.addEventListener('click', () => {
         session.partRevealed = true;
+        window.FX && window.FX.pop();
         render(container);
+        smoothToRating(container);
       });
       container.querySelectorAll('[data-part-rate]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          session.partRatings[idx] = btn.dataset.partRate;
+          const r = btn.dataset.partRate;
+          session.partRatings[idx] = r;
+          window.FX && window.FX.rateFeedback(r === 'ok' ? 3 : r === 'mid' ? 2 : 1);
           if (idx + 1 < f.parts.length) {
             session.partIdx++;
             session.partRevealed = false;
             session.partShowHint = false;
             render(container);
+            smoothTop();
           } else {
             finishSession(container);
           }
@@ -311,19 +318,18 @@ window.Jury = (function () {
       return;
     }
 
-    // Summary phase
     const missed = session.missedParts || [];
     container.innerHTML = `
       <div class="jury-page">
         ${topBar}
-        <div class="jury-stage-card summary">
+        <div class="jury-stage-card summary card-enter">
           <div class="summary-score ${session.score20 >= 15 ? 'good' : session.score20 >= 10 ? 'mid' : 'low'}">
             ${session.score20} <span>/ 20</span>
           </div>
           <h2>Oral blanc terminé — ${esc(f.title)}</h2>
           <p class="muted-sm">Durée : ${formatTime(session.elapsedSec)} · ${missed.length
-            ? `${missed.length} partie(s) marquée(s) « Oublié / Hésitant » ont été reprogrammées en priorité dans ta file FSRS !`
-            : `Zéro oubli ! Toutes les parties de cette fiche ont progressé dans ton calendrier FSRS.`}</p>
+            ? `${missed.length} partie(s) renvoyée(s) en priorité dans ta file FSRS !`
+            : `Zéro oubli ! Toutes les parties ont progressé dans ton calendrier FSRS.`}</p>
 
           <div class="plan-steps-list" style="margin:18px 0;">
             ${f.parts.map((p, i) => {
@@ -339,9 +345,9 @@ window.Jury = (function () {
           </div>
 
           <div class="empty-actions">
-            ${missed.length ? `<button class="btn primary" id="btn-drill-missed">Réviser mes ${missed.length} oublis en Cloze maintenant</button>` : ''}
-            <button class="btn secondary" id="btn-draw-next">🎲 Piocher une nouvelle fiche</button>
-            <button class="btn ghost" id="btn-open-fiche-after">Revoir la fiche complète</button>
+            ${missed.length ? `<button type="button" class="btn primary" id="btn-drill-missed">⚡ Réviser mes ${missed.length} oublis en Cloze</button>` : ''}
+            <button type="button" class="btn secondary" id="btn-draw-next">🎲 Piocher une nouvelle fiche</button>
+            <button type="button" class="btn ghost" id="btn-open-fiche-after">Revoir la fiche</button>
           </div>
         </div>
       </div>
@@ -373,5 +379,29 @@ window.Jury = (function () {
     });
   }
 
-  return { render, startFiche, stopTimer };
+  function handleKeydown(e, container) {
+    if (!session || e.target.matches('input, textarea, select')) return;
+    if (e.code === 'Space' || e.code === 'Enter') {
+      if (session.phase === 'plan' && !session.planRevealed) {
+        e.preventDefault();
+        container.querySelector('#btn-reveal-plan')?.click();
+      } else if (session.phase === 'parts' && !session.partRevealed) {
+        e.preventDefault();
+        container.querySelector('#btn-reveal-part')?.click();
+      }
+      return;
+    }
+    if (['1', '2', '3'].includes(e.key)) {
+      const map = { '1': 'miss', '2': 'mid', '3': 'ok' };
+      if (session.phase === 'plan' && session.planRevealed) {
+        e.preventDefault();
+        container.querySelector(`[data-plan-rate="${map[e.key]}"]`)?.click();
+      } else if (session.phase === 'parts' && session.partRevealed) {
+        e.preventDefault();
+        container.querySelector(`[data-part-rate="${map[e.key]}"]`)?.click();
+      }
+    }
+  }
+
+  return { render, startFiche, stopTimer, handleKeydown };
 })();

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rempodo-v1';
+const CACHE_NAME = 'rempodo-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,8 @@ const CORE_ASSETS = [
   './data/pedi.js',
   './data/illus-manifest.js',
   './js/fsrs.js',
+  './js/store.js',
+  './js/fx.js',
   './js/deck.js',
   './js/outliner.js',
   './js/queue.js',

@@ -1,5 +1,5 @@
 /**
- * RemPodo Local Persistence Store (localStorage + JSON Export/Import)
+ * RemPodo Local Persistence Store (localStorage + JSON Export/Import + Undo support)
  */
 window.Store = (function () {
   const STORAGE_KEY = 'rempodo_data_v1';
@@ -7,19 +7,22 @@ window.Store = (function () {
   const DEFAULT_DATA = {
     version: 1,
     settings: {
-      theme: 'light', // 'light' | 'dark'
-      examDate: '', // YYYY-MM-DD
+      theme: 'light',
+      examDate: '',
       dailyNewLimit: 25,
-      clozeLevel: 1, // 1 = mots-clés, 2 = 55% masqué, 3 = page blanche
+      clozeLevel: 1,
       desiredRetention: 0.9,
-      showIllusHint: true
+      showIllusHint: true,
+      soundEnabled: true,
+      planHideTitles: false, // false = titles shown, recall key anchors; true = hide titles too
+      zenMode: false
     },
-    cards: {}, // cardId -> FSRS card state
-    customRems: {}, // ficheId -> [{ id, partIdx, text, createdAt }]
-    occlusions: [], // [{ id, ficheId, title, imageSrc, mode: 'hide-all'|'hide-one', boxes: [{id,x,y,w,h,label}] }]
-    juryHistory: [], // [{ id, ficheId, date, score20, durationSec, planOk, missedParts: [] }]
-    activity: {}, // YYYY-MM-DD -> { reviews: number, again: number, good: number }
-    collapsedNodes: {} // nodeId -> true
+    cards: {},
+    customRems: {},
+    occlusions: [],
+    juryHistory: [],
+    activity: {},
+    collapsedNodes: {}
   };
 
   let data = load();
@@ -61,16 +64,11 @@ window.Store = (function () {
     return () => listeners.delete(fn);
   }
 
-  function get() {
-    return data;
-  }
+  function get() { return data; }
 
   function todayKey(ts = Date.now()) {
     const d = new Date(ts);
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 
   function updateSettings(patch) {
@@ -83,8 +81,9 @@ window.Store = (function () {
   }
 
   function reviewCard(cardId, rating) {
-    const prev = getCardState(cardId);
-    const next = window.FSRS.preview(prev, rating, {
+    const prev = data.cards[cardId] ? structuredClone(data.cards[cardId]) : null;
+    const base = prev || window.FSRS.createCardState();
+    const next = window.FSRS.preview(base, rating, {
       retention: data.settings.desiredRetention,
       examDate: data.settings.examDate
     });
@@ -97,7 +96,21 @@ window.Store = (function () {
     if (rating >= 3) data.activity[tk].good += 1;
 
     save();
-    return next;
+    return { prev, next, tk, rating };
+  }
+
+  function undoReview(cardId, snapshot) {
+    if (!snapshot) return;
+    if (snapshot.prev) data.cards[cardId] = snapshot.prev;
+    else delete data.cards[cardId];
+
+    const act = data.activity[snapshot.tk];
+    if (act) {
+      act.reviews = Math.max(0, act.reviews - 1);
+      if (snapshot.rating === 1) act.again = Math.max(0, act.again - 1);
+      if (snapshot.rating >= 3) act.good = Math.max(0, act.good - 1);
+    }
+    save();
   }
 
   function scheduleForToday(cardId) {
@@ -130,10 +143,7 @@ window.Store = (function () {
   function updateCustomRem(ficheId, remId, text) {
     const list = data.customRems[ficheId] || [];
     const found = list.find((r) => r.id === remId);
-    if (found) {
-      found.text = text.trim();
-      save();
-    }
+    if (found) { found.text = text.trim(); save(); }
   }
 
   function deleteCustomRem(ficheId, remId) {
@@ -144,11 +154,8 @@ window.Store = (function () {
 
   function saveOcclusion(occ) {
     const idx = data.occlusions.findIndex((o) => o.id === occ.id);
-    if (idx >= 0) {
-      data.occlusions[idx] = occ;
-    } else {
-      data.occlusions.unshift(occ);
-    }
+    if (idx >= 0) data.occlusions[idx] = occ;
+    else data.occlusions.unshift(occ);
     save();
     return occ;
   }
@@ -159,11 +166,7 @@ window.Store = (function () {
   }
 
   function addJurySession(entry) {
-    data.juryHistory.unshift({
-      id: 'jury_' + Date.now(),
-      date: Date.now(),
-      ...entry
-    });
+    data.juryHistory.unshift({ id: 'jury_' + Date.now(), date: Date.now(), ...entry });
     if (data.juryHistory.length > 100) data.juryHistory.length = 100;
     save();
   }
@@ -174,18 +177,21 @@ window.Store = (function () {
     save();
   }
 
+  function expandNode(nodeId) {
+    if (data.collapsedNodes[nodeId]) {
+      delete data.collapsedNodes[nodeId];
+      save();
+    }
+  }
+
   function getStreak() {
     let streak = 0;
     const now = new Date();
     for (let i = 0; i < 365; i++) {
       const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
-      const k = todayKey(d.getTime());
-      const act = data.activity[k];
-      if (act && act.reviews > 0) {
-        streak++;
-      } else if (i > 0) {
-        break;
-      }
+      const act = data.activity[todayKey(d.getTime())];
+      if (act && act.reviews > 0) streak++;
+      else if (i > 0) break;
     }
     return streak;
   }
@@ -194,9 +200,7 @@ window.Store = (function () {
     return data.activity[todayKey()] || { reviews: 0, again: 0, good: 0 };
   }
 
-  function exportJSON() {
-    return JSON.stringify(data, null, 2);
-  }
+  function exportJSON() { return JSON.stringify(data, null, 2); }
 
   function importJSON(str) {
     const parsed = JSON.parse(str);
@@ -219,24 +223,11 @@ window.Store = (function () {
   }
 
   return {
-    get,
-    subscribe,
-    todayKey,
-    updateSettings,
-    getCardState,
-    reviewCard,
-    scheduleForToday,
-    addCustomRem,
-    updateCustomRem,
-    deleteCustomRem,
-    saveOcclusion,
-    deleteOcclusion,
-    addJurySession,
-    toggleCollapsed,
-    getStreak,
-    getTodayStats,
-    exportJSON,
-    importJSON,
-    resetProgress
+    get, subscribe, todayKey, updateSettings, getCardState,
+    reviewCard, undoReview, scheduleForToday,
+    addCustomRem, updateCustomRem, deleteCustomRem,
+    saveOcclusion, deleteOcclusion, addJurySession,
+    toggleCollapsed, expandNode, getStreak, getTodayStats,
+    exportJSON, importJSON, resetProgress
   };
 })();

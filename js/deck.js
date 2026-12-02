@@ -1,6 +1,13 @@
 /**
- * RemPodo Deck & Smart Flashcard Engine
- * Auto-generates 6 card types from window.PEDI + window.ILLUS_MANIFEST + user Rems + Image Occlusions.
+ * RemPodo Deck & Smart Flashcard Engine (Audited 1-by-1 across all 24 fiches)
+ * Produces 7 crystal-clear, high-signal card types:
+ *  - plan      : Plan & fil conducteur (8 parties)
+ *  - oral      : Cloze progressif "Ce que je dis à l'oral" (3 niveaux)
+ *  - quiz      : 96 Questions pièges de Jury (4 par fiche)
+ *  - concept   : Notions clés & tableaux comparatifs nettoyés (zéro fragment flou)
+ *  - visual    : 69 Photos cliniques (reconnaissance)
+ *  - occlusion : Occlusions d'images (RemNote Pro)
+ *  - custom    : Cartes personnelles créées en syntaxe RemNote (>>, <>, <<, {{...}})
  */
 window.Deck = (function () {
   const STOPWORDS = new Set([
@@ -13,12 +20,21 @@ window.Deck = (function () {
     'chaque','quel','quelle','quels','quelles','mon','ton','son','mes','tes','ses','notre'
   ]);
 
+  // Strict quality filters so NO vague bullet fragments ever pollute the FSRS queue
+  const BAD_LI_TERMS = /^(définition|hygiène|autres|dépistage|traitement|prévention|pronostic|diagnostic|évolution|soin(s)? de pédicurie|cause(s)?|orientation|examen clinique|tolérance|efficacité|guérison|risques? de|formes? chroniques|causes? réversibles|complications? si|complément podologique|règles|observer|bien sécher|couper|coupe d|rouge foncé|accumulation de|affection de|infection virale|médicaments? antifongiques?|trouble du|modifications? de|lésion cutanée|excroissances|surtout sur|ne prescrit pas|maladie chronique|coureurs|randonneurs|arrêt brutal|lésions bénignes|classées selon|fragilise|réaction inflammatoire|2 à 3|dermatose chronique|dermatose inflammatoire|dermatose érythémato|ulcère neuropathique|ulcération indolore|soulèvement localisé|épaississement anormal|infections superficielles|zones humides|peau intacte|chaussures|observance|interrogatoire|évaluer|vérification|étendue|bilan clinique|action anti|protection solaire|orienter|dépister|traumatismes? (unguéaux|répétés)|acquises|congénitales|mécaniques)/i;
+  const BAD_LI_ANS = /^(et |ou |après |visible |à la |de l'|d'un |d'une |présentes? dès|connue à|si besoin|suivre le|limiter l'|dans les |sur les |pour les )/i;
+  const BAD_CARD_TITLES = /^(dans tous|diagnostics?|pathologie|autres|forme|surface|local|oral|traumatisme local|musculo-tendineux|péri-unguéal|le coupable|facteurs|4 phénomènes)$/i;
+
   function escapeHtml(str) {
     return String(str || '')
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+  }
+
+  function formatBold(str) {
+    return escapeHtml(str || '').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   }
 
   function getFiche(ficheId) {
@@ -45,25 +61,16 @@ window.Deck = (function () {
     return null;
   }
 
-  /**
-   * Extract key terms for a fiche part (from **bold**, memo keywords, li terms, chips)
-   */
   function extractKeyTerms(part, memoItem) {
     const terms = new Set();
     const say = part.say || '';
-    // Bolded terms in say
-    const boldMatches = say.matchAll(/\*\*([^*]+)\*\*/g);
-    for (const m of boldMatches) terms.add(m[1].trim());
-
-    // Memo keywords
+    for (const m of say.matchAll(/\*\*([^*]+)\*\*/g)) terms.add(m[1].trim());
     if (memoItem && memoItem.k) {
       memoItem.k.split(/[·,;]/).forEach((chunk) => {
         const clean = chunk.trim();
         if (clean.length >= 3) terms.add(clean);
       });
     }
-
-    // Structured blocks
     for (const b of (part.blocks || [])) {
       if (b.t === 'li' && b.term && b.term.length >= 3) terms.add(b.term.trim());
       if (b.t === 'chips' && Array.isArray(b.items)) {
@@ -73,12 +80,6 @@ window.Deck = (function () {
     return [...terms].sort((a, b) => b.length - a.length);
   }
 
-  /**
-   * Build progressive cloze HTML for "Ce que je dis à l'oral"
-   * level 1: medical/key terms masked
-   * level 2: ~55% of content words masked
-   * level 3: full blank page (entire oral text masked!)
-   */
   function renderProgressiveCloze(say, keyTerms, level, revealed, revealedIndices = new Set()) {
     const plain = (say || '').replace(/\*\*([^*]+)\*\*/g, '$1');
     if (level === 3) {
@@ -89,30 +90,24 @@ window.Deck = (function () {
         <div class="cloze-blank-page">
           <div class="blank-icon">🎙️</div>
           <p class="blank-title">Mode Page Blanche — Récite cette partie par cœur</p>
-          <p class="blank-sub">Annonce tes idées à voix haute ou dans ta tête, puis appuie sur <kbd>Espace</kbd> pour vérifier mot pour mot.</p>
+          <p class="blank-sub">Dis tes points clés dans ta tête ou à voix haute, puis touche la carte ou appuie sur <kbd>Espace</kbd>.</p>
         </div>
       `;
     }
 
-    // Level 1: mark **bold** terms + matching keyTerms (or fallback to long medical/content words)
     if (level === 1) {
       let idx = 0;
-      const tokens = [];
       let html = escapeHtml(say || '');
-      // First replace **term**
       html = html.replace(/\*\*([^*]+)\*\*/g, (_, inner) => {
         const id = idx++;
         const isOpen = revealed || revealedIndices.has(id);
         return isOpen
           ? `<span class="cloze-chip open" data-cloze="${id}">${inner}</span>`
-          : `<button type="button" class="cloze-chip hidden" data-cloze="${id}" title="Cliquer pour révéler">[…]</button>`;
+          : `<button type="button" class="cloze-chip hidden" data-cloze="${id}" title="Toucher pour révéler">[…]</button>`;
       });
 
-      // Also mask up to 4 additional keyTerms or domain words if few bold terms exist
       if (idx < 3) {
-        const candidates = keyTerms
-          .filter((t) => t.length >= 4 && !t.includes('→'))
-          .slice(0, 8);
+        const candidates = keyTerms.filter((t) => t.length >= 4 && !t.includes('→') && !/[()[\]]/.test(t)).slice(0, 8);
         for (const term of candidates) {
           if (idx >= 5) break;
           const esc = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -129,14 +124,10 @@ window.Deck = (function () {
         }
       }
 
-      // Final fallback: mask ~25% of longest content words so EVERY oral card has active recall
-      if (idx < 2) {
-        return renderWordRatioCloze(plain, 0.28, revealed, revealedIndices);
-      }
+      if (idx < 2) return renderWordRatioCloze(plain, 0.28, revealed, revealedIndices);
       return `<div class="oral-text">${html}</div>`;
     }
 
-    // Level 2: mask ~55% of content words (deterministic per card so it feels consistent)
     return renderWordRatioCloze(plain, 0.55, revealed, revealedIndices);
   }
 
@@ -155,9 +146,7 @@ window.Deck = (function () {
       if (!shouldMask) return escapeHtml(tok);
       const id = clozeIdx++;
       const isOpen = revealed || revealedIndices.has(id);
-      if (isOpen) {
-        return `<span class="cloze-chip open" data-cloze="${id}">${escapeHtml(tok)}</span>`;
-      }
+      if (isOpen) return `<span class="cloze-chip open" data-cloze="${id}">${escapeHtml(tok)}</span>`;
       const hint = tok.length > 6 ? `${escapeHtml(tok[0])}…` : '…';
       return `<button type="button" class="cloze-chip hidden" data-cloze="${id}">[${hint}]</button>`;
     });
@@ -165,17 +154,28 @@ window.Deck = (function () {
     return `<div class="oral-text">${out.join('')}</div>`;
   }
 
-  function formatBold(str) {
-    return escapeHtml(str || '').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  function isGoodLiCard(b) {
+    const term = (b.term || '').trim();
+    const d = (b.d || '').trim();
+    if (!term || !d || d.length < 8 || term.length < 3 || term.length > 52) return false;
+    if (/^[a-zà-öø-ÿ0-9•→]/.test(term)) return false;
+    if (BAD_LI_TERMS.test(term)) return false;
+    if (BAD_LI_ANS.test(d)) return false;
+    return true;
   }
 
-  /**
-   * Parse RemNote syntax in a user custom Rem:
-   * - "Front >> Back" (forward card)
-   * - "Front << Back" (reverse card)
-   * - "Front <> Back" (bidirectional: 2 cards!)
-   * - "Text with {{cloze 1}} and {{cloze 2}}" (cloze card!)
-   */
+  function extractGoodCardBlock(b) {
+    const title = (b.title || '').trim();
+    if (!title || title.length < 3 || title.length > 52) return null;
+    if (BAD_CARD_TITLES.test(title)) return null;
+    const flat = (b.items || []).map((it) => (
+      typeof it === 'string' ? it : (it.text || it.term || (it.items ? it.items.join(' · ') : ''))
+    )).filter(Boolean);
+    if (!flat.length) return null;
+    const joined = flat.join(' · ');
+    return joined.length >= 10 ? joined : null;
+  }
+
   function parseCustomRemCards(fiche, rem) {
     const cards = [];
     const txt = (rem.text || '').trim();
@@ -195,6 +195,7 @@ window.Deck = (function () {
           type: 'custom',
           subType: 'cloze',
           partIdx: rem.partIdx,
+          contextTag: `Fiche #${String(fiche.n).padStart(2, '0')} · ${fiche.title} › ${partTitle}`,
           breadcrumb: `Fiche ${fiche.n} · ${fiche.title} › ${partTitle}`,
           prompt: txt,
           remId: rem.id
@@ -208,33 +209,19 @@ window.Deck = (function () {
       if (a && b) {
         cards.push({
           id: `custom_${rem.id}_f`,
-          ficheId: fiche.id,
-          ficheNum: fiche.n,
-          ficheTitle: fiche.title,
-          cat: fiche.cat,
-          catName: fiche.catName,
-          type: 'custom',
-          subType: 'qa',
-          partIdx: rem.partIdx,
+          ficheId: fiche.id, ficheNum: fiche.n, ficheTitle: fiche.title, cat: fiche.cat, catName: fiche.catName,
+          type: 'custom', subType: 'qa', partIdx: rem.partIdx,
+          contextTag: `Fiche #${String(fiche.n).padStart(2, '0')} · ${fiche.title} › ${partTitle}`,
           breadcrumb: `Fiche ${fiche.n} · ${fiche.title} › ${partTitle}`,
-          question: a,
-          answer: b,
-          remId: rem.id
+          question: a, answer: b, remId: rem.id
         });
         cards.push({
           id: `custom_${rem.id}_r`,
-          ficheId: fiche.id,
-          ficheNum: fiche.n,
-          ficheTitle: fiche.title,
-          cat: fiche.cat,
-          catName: fiche.catName,
-          type: 'custom',
-          subType: 'qa',
-          partIdx: rem.partIdx,
-          breadcrumb: `Fiche ${fiche.n} · ${fiche.title} › ${partTitle} (sens inverse)`,
-          question: b,
-          answer: a,
-          remId: rem.id
+          ficheId: fiche.id, ficheNum: fiche.n, ficheTitle: fiche.title, cat: fiche.cat, catName: fiche.catName,
+          type: 'custom', subType: 'qa', partIdx: rem.partIdx,
+          contextTag: `Fiche #${String(fiche.n).padStart(2, '0')} · ${fiche.title} › ${partTitle} (sens inverse)`,
+          breadcrumb: `Fiche ${fiche.n} · ${fiche.title} › ${partTitle} (inverse)`,
+          question: b, answer: a, remId: rem.id
         });
       }
       return cards;
@@ -245,18 +232,11 @@ window.Deck = (function () {
       if (a && b) {
         cards.push({
           id: `custom_${rem.id}_f`,
-          ficheId: fiche.id,
-          ficheNum: fiche.n,
-          ficheTitle: fiche.title,
-          cat: fiche.cat,
-          catName: fiche.catName,
-          type: 'custom',
-          subType: 'qa',
-          partIdx: rem.partIdx,
+          ficheId: fiche.id, ficheNum: fiche.n, ficheTitle: fiche.title, cat: fiche.cat, catName: fiche.catName,
+          type: 'custom', subType: 'qa', partIdx: rem.partIdx,
+          contextTag: `Fiche #${String(fiche.n).padStart(2, '0')} · ${fiche.title} › ${partTitle}`,
           breadcrumb: `Fiche ${fiche.n} · ${fiche.title} › ${partTitle}`,
-          question: a,
-          answer: b,
-          remId: rem.id
+          question: a, answer: b, remId: rem.id
         });
       }
       return cards;
@@ -267,36 +247,26 @@ window.Deck = (function () {
       if (a && b) {
         cards.push({
           id: `custom_${rem.id}_r`,
-          ficheId: fiche.id,
-          ficheNum: fiche.n,
-          ficheTitle: fiche.title,
-          cat: fiche.cat,
-          catName: fiche.catName,
-          type: 'custom',
-          subType: 'qa',
-          partIdx: rem.partIdx,
+          ficheId: fiche.id, ficheNum: fiche.n, ficheTitle: fiche.title, cat: fiche.cat, catName: fiche.catName,
+          type: 'custom', subType: 'qa', partIdx: rem.partIdx,
+          contextTag: `Fiche #${String(fiche.n).padStart(2, '0')} · ${fiche.title} › ${partTitle}`,
           breadcrumb: `Fiche ${fiche.n} · ${fiche.title} › ${partTitle}`,
-          question: b,
-          answer: a,
-          remId: rem.id
+          question: b, answer: a, remId: rem.id
         });
       }
     }
-
     return cards;
   }
 
-  /**
-   * Build the full catalog of cards across all 24 fiches + custom Rems + image occlusions
-   */
   function getAllCards() {
     const cards = [];
     const storeData = window.Store.get();
 
     for (const f of (window.PEDI || [])) {
+      const numStr = String(f.n).padStart(2, '0');
       const cover = getCoverIllus(f.id);
 
-      // 1. Plan card (Ordered multiline RemNote card!)
+      // 1. Plan card (8-part structure + key memory anchors)
       cards.push({
         id: `plan_${f.id}`,
         ficheId: f.id,
@@ -304,10 +274,8 @@ window.Deck = (function () {
         ficheTitle: f.title,
         cat: f.cat,
         catName: f.catName,
-        isSpecialPlan: !!f.planTitle,
-        planTitle: f.planTitle || 'Plan type standard (8 parties)',
         type: 'plan',
-        breadcrumb: `Fiche ${String(f.n).padStart(2, '0')} · ${f.catName}`,
+        breadcrumb: `Fiche #${numStr} · ${f.catName}`,
         cover,
         items: f.parts.map((p, idx) => ({
           num: idx + 1,
@@ -317,11 +285,10 @@ window.Deck = (function () {
         }))
       });
 
-      // 2. Oral Cloze cards (1 per part of the plan)
+      // 2. Oral Cloze cards (8 per fiche)
       f.parts.forEach((p, idx) => {
         if (!p.say) return;
         const memoItem = (f.memo && f.memo[idx]) || null;
-        const partIllus = getPartIllus(f.id, idx);
         cards.push({
           id: `oral_${f.id}_p${idx + 1}`,
           ficheId: f.id,
@@ -329,7 +296,6 @@ window.Deck = (function () {
           ficheTitle: f.title,
           cat: f.cat,
           catName: f.catName,
-          isSpecialPlan: !!f.planTitle,
           type: 'oral',
           partIdx: idx,
           partTitle: p.title,
@@ -337,12 +303,12 @@ window.Deck = (function () {
           say: p.say,
           memoK: memoItem ? memoItem.k : '',
           keyTerms: extractKeyTerms(p, memoItem),
-          illus: partIllus,
-          breadcrumb: `Fiche ${String(f.n).padStart(2, '0')} · ${f.title} › ${idx + 1}. ${p.title}`
+          illus: getPartIllus(f.id, idx),
+          breadcrumb: `Fiche #${numStr} · ${f.title} › ${idx + 1}. ${p.title}`
         });
       });
 
-      // 3. Quiz & key concept cards (from quiz + important li pairs)
+      // 3. Hand-crafted Jury Quiz cards (4 per fiche = 96 golden questions!)
       (f.quiz || []).forEach((q, idx) => {
         cards.push({
           id: `quiz_${f.id}_q${idx + 1}`,
@@ -351,23 +317,23 @@ window.Deck = (function () {
           ficheTitle: f.title,
           cat: f.cat,
           catName: f.catName,
-          isSpecialPlan: !!f.planTitle,
-          type: 'concept',
-          breadcrumb: `Fiche ${String(f.n).padStart(2, '0')} · ${f.title} › Question Jury`,
+          type: 'quiz',
+          contextTag: `Fiche #${numStr} · ${f.title}`,
+          breadcrumb: `Fiche #${numStr} · ${f.title} › Question Jury`,
           question: q.q,
           answer: q.a,
           cover
         });
       });
 
-      // Also add distinct structured term -> definition cards from blocks
+      // 4. High-signal Key Concept / Comparison Cards (filtered for clarity!)
       const seenTerms = new Set();
       f.parts.forEach((p, pIdx) => {
         (p.blocks || []).forEach((b, bIdx) => {
-          if (b.t === 'li' && b.term && b.d && b.d.trim().length >= 6) {
-            const key = b.term.toLowerCase().trim();
-            if (seenTerms.has(key)) return;
-            seenTerms.add(key);
+          if (b.t === 'li' && isGoodLiCard(b)) {
+            const k = b.term.toLowerCase().trim();
+            if (seenTerms.has(k)) return;
+            seenTerms.add(k);
             cards.push({
               id: `rem_${f.id}_p${pIdx + 1}_b${bIdx}`,
               ficheId: f.id,
@@ -375,19 +341,40 @@ window.Deck = (function () {
               ficheTitle: f.title,
               cat: f.cat,
               catName: f.catName,
-              isSpecialPlan: !!f.planTitle,
               type: 'concept',
               partIdx: pIdx,
-              breadcrumb: `Fiche ${String(f.n).padStart(2, '0')} · ${f.title} › ${p.title}`,
-              question: b.term,
-              answer: b.d,
+              contextTag: `Fiche #${numStr} · ${f.title} › ${pIdx + 1}. ${p.title}`,
+              breadcrumb: `Fiche #${numStr} · ${f.title} › ${p.title}`,
+              question: b.term.trim(),
+              answer: b.d.trim(),
+              illus: getPartIllus(f.id, pIdx)[0] || cover
+            });
+          } else if (b.t === 'card') {
+            const ans = extractGoodCardBlock(b);
+            if (!ans) return;
+            const k = b.title.toLowerCase().trim();
+            if (seenTerms.has(k)) return;
+            seenTerms.add(k);
+            cards.push({
+              id: `card_${f.id}_p${pIdx + 1}_b${bIdx}`,
+              ficheId: f.id,
+              ficheNum: f.n,
+              ficheTitle: f.title,
+              cat: f.cat,
+              catName: f.catName,
+              type: 'concept',
+              partIdx: pIdx,
+              contextTag: `Fiche #${numStr} · ${f.title} › ${pIdx + 1}. ${p.title}`,
+              breadcrumb: `Fiche #${numStr} · ${f.title} › ${p.title}`,
+              question: b.title.trim(),
+              answer: ans,
               illus: getPartIllus(f.id, pIdx)[0] || cover
             });
           }
         });
       });
 
-      // 4. Visual / Clinical Photo Recognition cards
+      // 5. Clinical Photo Recognition cards
       (f.photos || []).forEach((ph, idx) => {
         cards.push({
           id: `visual_${f.id}_ph${idx + 1}`,
@@ -396,24 +383,21 @@ window.Deck = (function () {
           ficheTitle: f.title,
           cat: f.cat,
           catName: f.catName,
-          isSpecialPlan: !!f.planTitle,
           type: 'visual',
           breadcrumb: `Reconnaissance clinique · ${f.catName}`,
           imageSrc: ph.src,
           caption: ph.cap || f.title,
           credit: ph.cr || '',
-          hintSigns: (f.parts.find((p) => /signes|clinique|formes|aspect/i.test(p.title)) || f.parts[0] || {}).say || ''
+          hintSigns: (f.parts[3] || f.parts[0] || {}).say || ''
         });
       });
 
-      // 5. User custom RemNote syntax cards for this fiche
+      // 6. User Custom RemNote Cards
       const userRems = (storeData.customRems && storeData.customRems[f.id]) || [];
-      for (const r of userRems) {
-        cards.push(...parseCustomRemCards(f, r));
-      }
+      for (const r of userRems) cards.push(...parseCustomRemCards(f, r));
     }
 
-    // 6. User Image Occlusion cards
+    // 7. User Image Occlusion Cards
     for (const occ of (storeData.occlusions || [])) {
       const f = getFiche(occ.ficheId) || { id: occ.ficheId || 'custom', n: 0, title: occ.title || 'Image perso', cat: 'custom', catName: 'Occlusion' };
       (occ.boxes || []).forEach((box, bIdx) => {
@@ -436,17 +420,9 @@ window.Deck = (function () {
     return cards;
   }
 
-  /**
-   * Compute mastery & due stats for a subset of cards
-   */
   function computeStats(cards) {
     const now = Date.now();
-    let due = 0;
-    let newCount = 0;
-    let learning = 0;
-    let mastered = 0;
-    let retentionSum = 0;
-    let reviewedCount = 0;
+    let due = 0, newCount = 0, learning = 0, mastered = 0, retentionSum = 0, reviewedCount = 0;
 
     for (const c of cards) {
       const st = window.Store.getCardState(c.id);
@@ -454,8 +430,7 @@ window.Deck = (function () {
         newCount++;
       } else {
         reviewedCount++;
-        const r = window.FSRS.retrievability(st, now);
-        retentionSum += r;
+        retentionSum += window.FSRS.retrievability(st, now);
         if (window.FSRS.isDue(st, now)) due++;
         if (st.state === 'learning' || st.state === 'relearning') learning++;
         if (window.FSRS.isMastered(st, now)) mastered++;
@@ -463,31 +438,14 @@ window.Deck = (function () {
     }
 
     const total = cards.length || 1;
-    const masteryPct = Math.round(((mastered + learning * 0.35) / total) * 100);
+    const masteryPct = Math.min(100, Math.round(((mastered + learning * 0.35) / total) * 100));
     const avgRetention = reviewedCount ? Math.round((retentionSum / reviewedCount) * 100) : 0;
 
-    return {
-      total: cards.length,
-      due,
-      newCount,
-      learning,
-      mastered,
-      reviewedCount,
-      masteryPct: Math.min(100, masteryPct),
-      avgRetention
-    };
+    return { total: cards.length, due, newCount, learning, mastered, reviewedCount, masteryPct, avgRetention };
   }
 
   return {
-    escapeHtml,
-    formatBold,
-    getFiche,
-    getFicheIllus,
-    getPartIllus,
-    getCoverIllus,
-    renderProgressiveCloze,
-    parseCustomRemCards,
-    getAllCards,
-    computeStats
+    escapeHtml, formatBold, getFiche, getFicheIllus, getPartIllus, getCoverIllus,
+    renderProgressiveCloze, parseCustomRemCards, getAllCards, computeStats
   };
 })();
