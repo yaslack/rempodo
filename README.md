@@ -1,12 +1,23 @@
-# RemPodo — Pédicurie Par Cœur (FSRS & Oral)
+# RemPodo — Pédicurie par cœur
 
-Application web hors-ligne (PWA) façon **RemNote Pro** (100 % gratuite) dédiée à la mémorisation par cœur et à l'oral des **25 fiches de pédicurie** (24 + onychogryphose) (toutes alignées sur le plan officiel en 8 parties).
+Application web hors ligne (PWA) pour **apprendre par cœur les 25 fiches de pédicurie** de l'oral (24 + onychogryphose), toutes sur le plan officiel en 8 parties. Elle s'installe sur l'écran d'accueil (Safari → Partager → « Sur l'écran d'accueil ») et s'ouvre en plein écran.
 
-## Fonctionnalités
-- **Outliner hiérarchique façon RemNote** : arborescence pliable des 8 parties par fiche, *« Ce que je dis à l'oral »*, 475 illustrations & photos cliniques, quiz, livret complet, et ajout inline de cartes (`Question >> Réponse`, `A <> B`, `{{cloze}}`).
-- **Répétition espacée FSRS-4.5** + **Compte à rebours avant l'oral** (compression automatique des intervalles avant la date d'examen).
-- **Cloze progressif (3 niveaux)** : Mots-clés médicaux → Trous 55 % → Page blanche.
-- **Cartes de Plan progressives** : restitution des 8 parties dans l'ordre.
-- **Occlusion d'images (Image Occlusion)** : dessine des caches sur n'importe quelle photo clinique, illustration ou image importée.
-- **Pioche Jury (Oral blanc)** : tirage au sort 1–24, chrono, note `/20`, et renvoi automatique des oublis dans la file FSRS du jour.
-- **Hors-ligne (PWA)** + mode clair/sombre + sauvegarde/transfert JSON PC ↔ mobile.
+## Apprendre « par cœur »
+Chaque partie d'une fiche passe par 4 étapes, avec de moins en moins d'aide :
+1. **Découvre** : lire la partie à voix haute (bouton *Écouter* pour l'entendre), mots-clés surlignés, dessins de la vidéo.
+2. **Complète** : les mots-clés sont cachés, on les dit puis on touche le trou.
+3. **Initiales** : il ne reste que la 1re lettre de chaque mot.
+4. **Récite** : page blanche, on récite à voix haute puis on **coche chaque idée dite**. À 80 % la partie est **sue** ; sinon elle revient plus tard dans la séance.
+
+Les parties apprises dans une séance sont entrelacées (A lire, A trous, B lire, B trous, A initiales…) pour espacer les répétitions. Une partie sue revient à réciter juste avant d'être oubliée (FSRS, resserré avant la date de l'oral).
+
+- **Séance du jour** : les parties à réciter + 2 nouvelles parties de la fiche en cours (réglable), objectif quotidien, XP, série de jours.
+- **Mes 25 fiches** : chaque fiche est un anneau de 8 arcs, un par partie, aux couleurs du plan (les mêmes que dans les vidéos).
+- **Mots-clés express**, **Oral blanc** (tirage au sort, 15 min ; les oublis se retravaillent ensuite), **Quiz et photos** (cartes FSRS), **Images à trous**.
+- Lecture complète de chaque fiche (texte de l'oral, dessins, photos, livret), recherche, thème sombre, sauvegarde JSON PC ↔ téléphone.
+
+## Fichiers
+- `index.html`, `ui.css` (interface), `styles.css` (composants hérités : lecture, oral blanc, cartes, images à trous).
+- `js/learn.js` : le mode « Par cœur » ; `js/app.js` : accueil, fiches, réglages, navigation ; `js/store.js` : progression (localStorage).
+- `data/` : contenu des fiches ; `illus/`, `photos/` : images ; `fonts/` : Nunito (licence OFL).
+- Nouvelle version : changer `?v=` dans `index.html` et `CACHE_NAME` dans `sw.js`.

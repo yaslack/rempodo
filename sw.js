@@ -1,10 +1,15 @@
-const CACHE_NAME = 'rempodo-v8';
+const CACHE_NAME = 'rempodo-v9';
 const CORE_ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './ui.css',
   './manifest.webmanifest',
   './icon.svg',
+  './apple-touch-icon.png',
+  './app-icon-192.png',
+  './app-icon-512.png',
+  './fonts/nunito-latin-wght-normal.woff2',
   './data/pedi.js',
   './data/pedi-25.js',
   './data/illus-manifest.js',
@@ -13,6 +18,7 @@ const CORE_ASSETS = [
   './js/store.js',
   './js/fx.js',
   './js/deck.js',
+  './js/learn.js',
   './js/outliner.js',
   './js/queue.js',
   './js/occlusion.js',
@@ -35,7 +41,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
-  const isImage = /\.(webp|jpg|jpeg|png|svg)$/i.test(url.pathname);
+  const isImage = /\.(webp|jpg|jpeg|png|svg|woff2)$/i.test(url.pathname);
 
   if (isImage) {
     // Cache-first for static images
@@ -59,6 +65,6 @@ self.addEventListener('fetch', (e) => {
         caches.open(CACHE_NAME).then((c) => c.put(e.request, clone));
       }
       return res;
-    }).catch(() => caches.match(e.request))
+    }).catch(() => caches.match(e.request, { ignoreSearch: true }))
   );
 });

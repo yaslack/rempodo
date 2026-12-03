@@ -62,8 +62,10 @@ window.Jury = (function () {
     const all = window.PEDI || [];
     let pool = all;
     if (mode === 'weak') {
-      const cards = window.Deck.getAllCards();
-      const weak = all.filter((f) => window.Deck.computeStats(cards.filter((c) => c.ficheId === f.id)).masteryPct < 65);
+      const weak = all.filter((f) => {
+        const fp = window.Learn.ficheProgress(f.id);
+        return fp.known < fp.total || window.Learn.dueParts(f.id).length > 0;
+      });
       if (weak.length) pool = weak;
     }
     startFiche(pool[Math.floor(Math.random() * pool.length)].id, container);
@@ -120,9 +122,9 @@ window.Jury = (function () {
       container.innerHTML = `
         <div class="jury-page">
           <div class="jury-hero card-enter">
-            <div class="jury-badge">Simulation d'examen oral</div>
-            <h1>Pioche Jury — ${window.PEDI.length} fiches de pédicurie</h1>
-            <p>Comme le jour de l'examen : le jury tire un sujet au sort et tu parles <strong>directement</strong>, <strong>15 min d'oral</strong>. Tu récites d'abord le <strong>plan en 8 parties</strong>, puis chaque partie par cœur. Tous tes oublis sont <strong>automatiquement renvoyés dans ta file FSRS du jour</strong>.</p>
+            <div class="jury-badge">Comme le jour J</div>
+            <h1>Oral blanc</h1>
+            <p>Comme le jour de l'examen : le jury tire un sujet au sort et tu parles <strong>directement</strong>, <strong>15 min d'oral</strong>. Tu récites d'abord le <strong>plan en 8 parties</strong>, puis chaque partie par cœur. Tes oublis <strong>reviennent dans ta séance du jour</strong>.</p>
             <div class="jury-draw-actions">
               <button type="button" class="btn primary lg" id="btn-draw-all">${window.Icons.get('dice', 17)} Tirer une fiche au sort (1 à ${window.PEDI.length})</button>
               <button type="button" class="btn secondary lg" id="btn-draw-weak">${window.Icons.get('target', 17)} Piocher mes fiches faibles</button>
@@ -144,7 +146,7 @@ window.Jury = (function () {
                   <div class="jury-hist-row">
                     <div>
                       <strong>#${String(h.ficheNum).padStart(2, '0')} ${esc(h.ficheTitle)}</strong>
-                      <div class="muted-sm">${new Date(h.date).toLocaleDateString('fr-FR')} · ${formatTime(h.durationSec || 0)} · ${h.missedCount || 0} partie(s) renvoyée(s) en FSRS</div>
+                      <div class="muted-sm">${new Date(h.date).toLocaleDateString('fr-FR')} · ${formatTime(h.durationSec || 0)} · ${h.missedCount || 0} partie(s) à retravailler</div>
                     </div>
                     <div class="jury-score-pill ${h.score20 >= 15 ? 'good' : h.score20 >= 10 ? 'mid' : 'low'}">${h.score20} / 20</div>
                   </div>
@@ -201,7 +203,7 @@ window.Jury = (function () {
               <div class="jury-rate-prompt">Comment s'est passée l'annonce du plan ?</div>
               <div class="jury-rate-row">
                 <button type="button" class="btn danger-soft" data-plan-rate="miss">1 · ✗ Oublié</button>
-                <button type="button" class="btn warn-soft" data-plan-rate="mid">2 · ~ Hésitant</button>
+                <button type="button" class="btn warn-soft" data-plan-rate="mid">Hésitante</button>
                 <button type="button" class="btn success-soft" data-plan-rate="ok">3 · ✓ Parfait</button>
               </div>
             ` : `
@@ -276,11 +278,11 @@ window.Jury = (function () {
                   ${illus.map((src) => `<img src="${esc(src)}" class="fc-illus zoomable-img" data-src="${esc(src)}" data-cap="${esc(p.title)}" alt="Illustration"/>`).join('')}
                 </div>
               ` : ''}
-              <div class="jury-rate-prompt">Auto-évaluation de cette partie (synchronisée avec FSRS) :</div>
+              <div class="jury-rate-prompt">Tu l'as dite comment ?</div>
               <div class="jury-rate-row">
-                <button type="button" class="btn danger-soft" data-part-rate="miss">1 · ✗ Oublié (→ FSRS)</button>
-                <button type="button" class="btn warn-soft" data-part-rate="mid">2 · ~ Hésitant</button>
-                <button type="button" class="btn success-soft" data-part-rate="ok">3 · ✓ Maîtrisé</button>
+                <button type="button" class="btn danger-soft" data-part-rate="miss">Oubliée</button>
+                <button type="button" class="btn warn-soft" data-part-rate="mid">Hésitante</button>
+                <button type="button" class="btn success-soft" data-part-rate="ok">Sue</button>
               </div>
             `}
           </div>
@@ -330,13 +332,13 @@ window.Jury = (function () {
           </div>
           <h2>Oral blanc terminé — ${esc(f.title)}</h2>
           <p class="muted-sm">Durée : ${formatTime(session.elapsedSec)} · ${missed.length
-            ? `${missed.length} partie(s) renvoyée(s) en priorité dans ta file FSRS !`
-            : `Zéro oubli ! Toutes les parties ont progressé dans ton calendrier FSRS.`}</p>
+            ? `${missed.length} partie(s) à retravailler : elles reviennent dans ta séance du jour.`
+            : `Zéro oubli ! Toutes les parties sont bien en place.`}</p>
 
           <div class="plan-steps-list" style="margin:18px 0;">
             ${f.parts.map((p, i) => {
               const r = session.partRatings[i];
-              const badge = r === 'ok' ? '✓ Maîtrisé' : r === 'mid' ? '~ Hésitant (→ FSRS)' : '✗ Oublié (→ FSRS)';
+              const badge = r === 'ok' ? '✓ Maîtrisé' : r === 'mid' ? '~ Hésitante' : '✗ Oubliée';
               return `
                 <div class="plan-step-row open summary-row rated-${r}">
                   <span class="plan-step-num">${i + 1}</span>
@@ -347,7 +349,7 @@ window.Jury = (function () {
           </div>
 
           <div class="empty-actions">
-            ${missed.length ? `<button type="button" class="btn primary" id="btn-drill-missed">${window.Icons.get('zap', 16)} Réviser mes ${missed.length} oublis en Cloze</button>` : ''}
+            ${missed.length ? `<button type="button" class="btn primary" id="btn-drill-missed">${window.Icons.get('zap', 16)} Retravailler mes ${missed.length} oubli${missed.length > 1 ? 's' : ''}</button>` : ''}
             <button type="button" class="btn secondary" id="btn-draw-next">${window.Icons.get('dice', 16)} Piocher une nouvelle fiche</button>
             <button type="button" class="btn ghost" id="btn-open-fiche-after">Revoir la fiche</button>
           </div>
@@ -359,7 +361,7 @@ window.Jury = (function () {
     container.querySelector('#btn-drill-missed')?.addEventListener('click', () => {
       const fid = f.id;
       session = null;
-      window.App.startQueue({ ficheId: fid, type: 'oral', cram: false });
+      window.Learn.startParts(fid, missed, 'jury');
     });
     container.querySelector('#btn-draw-next')?.addEventListener('click', () => drawRandom('all', container));
     container.querySelector('#btn-open-fiche-after')?.addEventListener('click', () => {

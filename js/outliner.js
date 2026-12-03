@@ -84,7 +84,7 @@ window.Outliner = (function () {
         ${fiche.parts.map((p, idx) => {
           const stCls = cardStatusClass(`oral_${fiche.id}_p${idx + 1}`);
           return `
-            <button type="button" class="jump-pill" data-jump-part="${idx}" title="${esc(p.title)}">
+            <button type="button" class="jump-pill" data-jump-part="${idx}" title="${esc(p.title)}" style="--pc:${window.Learn.color(idx)}">
               <span class="status-dot ${stCls}"></span>
               <span>${SHORT_PARTS[idx] || (idx + 1)}</span>
             </button>`;
@@ -140,17 +140,17 @@ window.Outliner = (function () {
       }).join('');
 
       return `
-        <div class="rem-node ${isCollapsed ? 'collapsed' : ''}" id="part-node-${idx}" data-node-id="${nodeId}">
+        <div class="rem-node ${isCollapsed ? 'collapsed' : ''}" id="part-node-${idx}" data-node-id="${nodeId}" style="--pc:${window.Learn.color(idx)}">
           <div class="rem-node-header">
             <button type="button" class="collapse-btn" data-toggle-node="${nodeId}" aria-label="Plier / déplier">${isCollapsed ? window.Icons.get('chevronRight', 15) : window.Icons.get('chevronDown', 15)}</button>
-            <span class="part-num">${idx + 1}</span>
+            <span class="part-num" style="--pc:${window.Learn.color(idx)}">${idx + 1}</span>
             <div class="part-head-text" data-toggle-node="${nodeId}">
               <span class="part-title">${esc(p.title)}</span>
               <span class="part-q">${esc(p.q || '')}</span>
             </div>
             <div class="part-head-actions">
               <span class="status-dot ${stCls}"></span>
-              <button type="button" class="btn-xs ghost practice-part-btn" data-card-id="${esc(oralCardId)}" title="Réviser cette partie en Cloze oral">Réviser</button>
+              <button type="button" class="btn-xs ghost practice-part-btn" data-part-idx="${idx}" title="Apprendre cette partie par cœur">Apprendre</button>
             </div>
           </div>
 
@@ -233,21 +233,22 @@ window.Outliner = (function () {
 
     container.innerHTML = `
       <div class="outliner-page">
+        <button type="button" class="back-link" id="btn-back-fiche">${window.Icons.get('arrowLeft', 17)} Fiche ${fiche.n}</button>
         <div class="doc-header cat-accent-${esc(fiche.cat)}">
           ${cover ? `<img class="doc-cover zoomable-img" src="${esc(cover)}" alt="${esc(fiche.title)}" data-src="${esc(cover)}" data-cap="${esc(fiche.title)}"/>` : ''}
           <div class="doc-header-info">
             <div class="doc-meta-row">
               <span class="cat-pill cat-${esc(fiche.cat)}">${esc(fiche.catName)}</span>
               <span class="num-pill">Fiche #${String(fiche.n).padStart(2, '0')} / ${window.PEDI.length}</span>
-              <span class="plan-pill">Plan officiel · 8 parties</span>
+
             </div>
             <h1 class="doc-title">${esc(fiche.title)}</h1>
             <div class="doc-mastery-row">
-              <div class="progress-bar lg"><div class="progress-fill" style="width:${stats.masteryPct}%"></div></div>
-              <span class="mastery-label">${stats.masteryPct}% maîtrisé · ${stats.due} à revoir · ${stats.total} cartes</span>
+              ${window.Learn.partBar(fiche.id)}
+              <span class="mastery-label">${window.Learn.ficheProgress(fiche.id).known}/${fiche.parts.length} parties sues</span>
             </div>
             <div class="doc-cta-row">
-              <button type="button" class="btn primary" id="btn-review-fiche">${window.Icons.get('zap', 15)} Réviser (${stats.due || stats.total})</button>
+              <button type="button" class="btn primary" id="btn-review-fiche">${window.Icons.get('heart', 15)} Apprendre par cœur</button>
               <button type="button" class="btn secondary" id="btn-jury-fiche">${window.Icons.get('dice', 15)} Oral blanc</button>
               <button type="button" class="btn ghost" id="btn-expand-all">Déplier</button>
               <button type="button" class="btn ghost" id="btn-collapse-all">Plier</button>
@@ -328,8 +329,9 @@ window.Outliner = (function () {
     });
 
     container.querySelector('#btn-review-fiche')?.addEventListener('click', () => {
-      window.App.startQueue({ ficheId: fiche.id, type: 'all', cram: stats.due === 0 && stats.newCount === 0 });
+      window.Learn.startFiche(fiche.id, 'read');
     });
+    container.querySelector('#btn-back-fiche')?.addEventListener('click', () => window.App.openFiche(fiche.id));
 
     container.querySelector('#btn-jury-fiche')?.addEventListener('click', () => {
       window.App.startJuryOnFiche(fiche.id);
@@ -338,7 +340,7 @@ window.Outliner = (function () {
     container.querySelectorAll('.practice-part-btn').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        window.App.startQueue({ ficheId: fiche.id, focusCardId: btn.dataset.cardId, type: 'oral', cram: true });
+        window.Learn.startPart(fiche.id, Number(btn.dataset.partIdx), 'read');
       });
     });
 
@@ -375,8 +377,8 @@ window.Outliner = (function () {
       img.addEventListener('click', () => window.App.openLightbox(img.dataset.src, img.dataset.cap));
     });
 
-    container.querySelector('#btn-prev-fiche')?.addEventListener('click', () => prevFiche && window.App.openFiche(prevFiche.id));
-    container.querySelector('#btn-next-fiche')?.addEventListener('click', () => nextFiche && window.App.openFiche(nextFiche.id));
+    container.querySelector('#btn-prev-fiche')?.addEventListener('click', () => prevFiche && window.App.openRead(prevFiche.id));
+    container.querySelector('#btn-next-fiche')?.addEventListener('click', () => nextFiche && window.App.openRead(nextFiche.id));
   }
 
   return { render };

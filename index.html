@@ -1,114 +1,59 @@
-<!DOCTYPE html>
-<html lang="fr" data-theme="light">
+<!doctype html>
+<html lang="fr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>RemPodo — Pédicurie Par Cœur</title>
-  <meta name="theme-color" content="#FFFFFF" id="meta-theme-color" />
-  <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=8" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RemPodo — Pédicurie par cœur</title>
+<meta name="description" content="Apprendre par cœur les 25 fiches de pédicurie pour l'oral : partie par partie, de la lecture à la récitation sans aide.">
+<meta name="theme-color" content="#FFF6EE">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RemPodo">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="preload" href="fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>try{var d=JSON.parse(localStorage.getItem('rempodo_data_v1')||'{}');if(d.settings&&d.settings.theme==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="ui.css?v=9">
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Full-bleed Mobile Header -->
-    <header class="mobile-header">
-      <button type="button" class="icon-btn" id="btn-mobile-menu" aria-label="Menu">
-        <svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-      </button>
-      <div class="brand-inline" data-nav="dashboard" style="cursor:pointer;">
-        <img src="./icon.svg" alt="" width="24" height="24" />
-        <span>RemPodo</span>
-      </div>
-      <div class="mobile-header-right">
-        <button type="button" class="icon-btn" id="btn-mob-theme" aria-label="Thème"></button>
-        <button type="button" class="icon-btn" id="btn-mob-search" aria-label="Rechercher">
-          <svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-        </button>
-      </div>
-    </header>
+  <!-- Barre du haut (téléphone) -->
+  <header class="topbar" id="topbar">
+    <button type="button" class="brand-btn" data-nav="dashboard" aria-label="Accueil">
+      <img src="icon.svg" alt="" width="30" height="30">
+      <span>RemPodo</span>
+    </button>
+    <div class="topbar-stats" id="topbar-stats"></div>
+    <button type="button" class="icon-btn" id="btn-open-search" aria-label="Rechercher"></button>
+  </header>
 
-    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+  <!-- Navigation : barre du bas sur téléphone, rail à gauche sur ordinateur -->
+  <nav class="tabbar" id="tabbar" aria-label="Navigation">
+    <button type="button" class="tab" data-nav="dashboard"><span class="tab-ic" data-icon="home"></span><small>Accueil</small></button>
+    <button type="button" class="tab" data-nav="learn"><span class="tab-ic" data-icon="heart"></span><small>Réviser</small><span class="tab-badge" id="tab-due-badge"></span></button>
+    <button type="button" class="tab" data-nav="fiches"><span class="tab-ic" data-icon="book"></span><small>Fiches</small></button>
+    <button type="button" class="tab" data-nav="jury"><span class="tab-ic" data-icon="mic"></span><small>Oral</small></button>
+    <button type="button" class="tab" data-nav="stats"><span class="tab-ic" data-icon="sliders"></span><small>Réglages</small></button>
+  </nav>
 
-    <!-- Desktop / Drawer Sidebar -->
-    <aside class="sidebar">
-      <div class="sidebar-top">
-        <div class="brand">
-          <img src="./icon.svg" alt="" width="28" height="28" />
-          <div>
-            <div class="brand-name">RemPodo</div>
-            <div class="brand-sub">Pédicurie · FSRS</div>
-          </div>
-        </div>
-        <div class="sidebar-top-btns">
-          <button type="button" class="icon-btn-sm" id="btn-open-search" title="Rechercher (Ctrl+K)"></button>
-          <button type="button" class="icon-btn-sm" id="btn-sound-toggle" title="Sons tactiles"></button>
-          <button type="button" class="icon-btn-sm" id="btn-theme-toggle" title="Thème clair / sombre"></button>
-        </div>
-      </div>
+  <!-- Contenu : c'est lui qui défile, dans un cadre fixe de la taille de l'écran -->
+  <main class="main-view" id="main-view"></main>
 
-      <div id="sidebar-exam-countdown" class="sidebar-exam-box"></div>
-
-      <nav class="sidebar-nav" id="sidebar-nav">
-        <button type="button" class="nav-item active" data-nav="dashboard">
-          <span class="nav-ic" data-icon="home"></span><span>Accueil</span>
-        </button>
-        <button type="button" class="nav-item" data-nav="queue">
-          <span class="nav-ic" data-icon="zap"></span><span>File FSRS</span>
-          <span class="nav-badge" id="nav-due-badge">0</span>
-        </button>
-        <button type="button" class="nav-item" data-nav="jury">
-          <span class="nav-ic" data-icon="dice"></span><span>Pioche Jury</span>
-        </button>
-        <button type="button" class="nav-item" data-nav="occlusion">
-          <span class="nav-ic" data-icon="image"></span><span>Occlusion d'images</span>
-        </button>
-        <button type="button" class="nav-item" data-nav="stats">
-          <span class="nav-ic" data-icon="sliders"></span><span>Réglages & Backup</span>
-        </button>
-      </nav>
-
-      <div class="sidebar-divider"></div>
-
-      <div class="sidebar-docs-head">
-        <span>Les fiches</span>
-        <input type="search" id="sidebar-search" class="sidebar-search" placeholder="Filtrer une fiche…" />
-      </div>
-
-      <div class="sidebar-fiches" id="sidebar-fiches"></div>
-    </aside>
-
-    <!-- Main Workspace -->
-    <main class="main-view" id="main-view"></main>
-
-    <!-- Full-bleed Mobile Bottom Tab Bar -->
-    <nav class="mobile-bottom-nav" id="mobile-bottom-nav">
-      <button type="button" class="mb-item active" data-nav="dashboard"><span class="mb-ic" data-icon="home"></span><small>Accueil</small></button>
-      <button type="button" class="mb-item" data-nav="queue"><span class="mb-ic" data-icon="zap"></span><small>FSRS</small></button>
-      <button type="button" class="mb-item" data-nav="jury"><span class="mb-ic" data-icon="dice"></span><small>Jury</small></button>
-      <button type="button" class="mb-item" data-nav="occlusion"><span class="mb-ic" data-icon="image"></span><small>Images</small></button>
-      <button type="button" class="mb-item" data-nav="stats"><span class="mb-ic" data-icon="sliders"></span><small>Réglages</small></button>
-    </nav>
-  </div>
-
-  <!-- Full-screen Search Overlay -->
+  <!-- Recherche -->
   <div class="modal-overlay" id="search-modal">
     <div class="search-modal-card">
       <div class="search-modal-top">
         <span class="search-modal-ic" data-icon="search"></span>
-        <input type="text" id="global-search-input" class="search-modal-input" placeholder="Chercher une fiche, un symptôme, un médicament…" />
+        <input type="text" id="global-search-input" class="search-modal-input" placeholder="Une fiche, un symptôme, un médicament…" />
         <button type="button" class="icon-btn-sm" id="btn-close-search" aria-label="Fermer"></button>
       </div>
       <div class="search-modal-results" id="global-search-results"></div>
     </div>
   </div>
 
-  <!-- Lightbox Modal -->
+  <!-- Agrandir une image -->
   <div class="modal-overlay lightbox" id="lightbox-modal">
     <div class="lightbox-inner">
       <img id="lightbox-img" src="" alt="" />
@@ -116,22 +61,21 @@
     </div>
   </div>
 
-  <!-- Toast -->
   <div class="toast" id="toast"></div>
 
-  <!-- Scripts -->
-  <script src="./data/pedi.js"></script>
-  <script src="./data/pedi-25.js"></script>
-  <script src="./data/illus-manifest.js"></script>
-  <script src="./js/icons.js"></script>
-  <script src="./js/fsrs.js"></script>
-  <script src="./js/store.js"></script>
-  <script src="./js/fx.js"></script>
-  <script src="./js/deck.js"></script>
-  <script src="./js/outliner.js"></script>
-  <script src="./js/queue.js"></script>
-  <script src="./js/occlusion.js"></script>
-  <script src="./js/jury.js"></script>
-  <script src="./js/app.js"></script>
+  <script src="data/pedi.js?v=9"></script>
+  <script src="data/pedi-25.js?v=9"></script>
+  <script src="data/illus-manifest.js?v=9"></script>
+  <script src="js/icons.js?v=9"></script>
+  <script src="js/fsrs.js?v=9"></script>
+  <script src="js/store.js?v=9"></script>
+  <script src="js/fx.js?v=9"></script>
+  <script src="js/deck.js?v=9"></script>
+  <script src="js/learn.js?v=9"></script>
+  <script src="js/outliner.js?v=9"></script>
+  <script src="js/queue.js?v=9"></script>
+  <script src="js/occlusion.js?v=9"></script>
+  <script src="js/jury.js?v=9"></script>
+  <script src="js/app.js?v=9"></script>
 </body>
 </html>

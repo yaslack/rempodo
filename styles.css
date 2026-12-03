@@ -1,66 +1,54 @@
+/* Jetons de couleur : voir ui.css (palette « Par cœur »). Ce fichier garde les composants hérités
+   (lecture d'une fiche, oral blanc, cartes, images à trous) qui lisent ces variables. */
 :root {
-  --bg: #F5F5F7;
+  --bg: #FFF6EE;
   --surface: #FFFFFF;
-  --surface-glass: rgba(255, 255, 255, 0.9);
-  --surface-2: #EFEFF2;
-  --border: rgba(15, 23, 42, 0.085);
-  --border-strong: rgba(15, 23, 42, 0.14);
-  --ink: #0F172A;
-  --muted: #64748B;
-  --primary: #4F46E5;
-  --primary-soft: rgba(79, 70, 229, 0.1);
-  --primary-hover: #4338CA;
-  --accent: #7C3AED;
-  --emerald: #059669;
-  --emerald-soft: rgba(5, 150, 105, 0.11);
-  --amber: #D97706;
-  --amber-soft: rgba(217, 119, 6, 0.12);
-  --rose: #E11D48;
-  --rose-soft: rgba(225, 29, 72, 0.1);
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow: 0 8px 28px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.04);
-  --sidebar-w: 276px;
+  --surface-glass: rgba(255, 252, 248, 0.92);
+  --surface-2: #F8EDE2;
+  --border: #F0E2D4;
+  --border-strong: #E5D0BC;
+  --ink: #2A2233;
+  --muted: #84768A;
+  --primary: #EF4F63;
+  --primary-soft: rgba(239, 79, 99, 0.11);
+  --primary-hover: #DC3B50;
+  --primary-shadow: #C2364A;
+  --accent: #8A55C9;
+  --emerald: #1E9E62;
+  --emerald-soft: rgba(30, 158, 98, 0.12);
+  --amber: #D9820A;
+  --amber-soft: rgba(224, 146, 42, 0.14);
+  --rose: #E5484D;
+  --rose-soft: rgba(229, 72, 77, 0.11);
+  --shadow-sm: 0 1px 2px rgba(80, 40, 20, 0.05);
+  --shadow: 0 10px 30px rgba(80, 40, 20, 0.09), 0 1px 3px rgba(80, 40, 20, 0.05);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --mob-head-h: 54px;
-  --mob-nav-h: 62px;
 }
 
 [data-theme="dark"] {
-  --bg: #090B10;
-  --surface: #131620;
-  --surface-glass: rgba(19, 22, 32, 0.92);
-  --surface-2: #1C202E;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.14);
-  --ink: #F1F5F9;
-  --muted: #94A3B8;
-  --primary: #818CF8;
-  --primary-soft: rgba(129, 140, 248, 0.16);
-  --primary-hover: #6366F1;
-  --accent: #A78BFA;
-  --emerald: #34D399;
-  --emerald-soft: rgba(52, 211, 153, 0.14);
-  --amber: #FBBF24;
-  --amber-soft: rgba(251, 191, 36, 0.14);
-  --rose: #FB7185;
-  --rose-soft: rgba(251, 113, 133, 0.14);
+  --bg: #16131D;
+  --surface: #211D2B;
+  --surface-glass: rgba(33, 29, 43, 0.92);
+  --surface-2: #2B2638;
+  --border: #332D42;
+  --border-strong: #433B55;
+  --ink: #F5F0FA;
+  --muted: #A99EB8;
+  --primary: #FF6478;
+  --primary-soft: rgba(255, 100, 120, 0.15);
+  --primary-hover: #FF7A8B;
+  --primary-shadow: #B73248;
+  --accent: #B58CEB;
+  --emerald: #3BCB86;
+  --emerald-soft: rgba(59, 203, 134, 0.15);
+  --amber: #F2A93B;
+  --amber-soft: rgba(242, 169, 59, 0.15);
+  --rose: #FF6B70;
+  --rose-soft: rgba(255, 107, 112, 0.15);
   --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body {
-  margin: 0; padding: 0; width: 100%; height: 100%;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background: var(--bg); color: var(--ink);
-  -webkit-font-smoothing: antialiased;
-  overscroll-behavior-y: none;
-}
-/* The canvas below the app (iOS home-screen bug: a strip under the viewport that the page
-   can't draw into) takes the bottom-bar colour, so the bar visually runs to the screen edge. */
-html { background: var(--surface); }
-h1, h2, h3, .brand-name, .fc-title, .doc-title {
-  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
-}
 button, input, select { font-family: inherit; color: inherit; }
 button:active { transform: scale(0.975); }
 .ic { display: inline-block; vertical-align: -0.15em; flex-shrink: 0; }
@@ -94,75 +82,6 @@ code { background: var(--surface-2); padding: 2px 6px; border-radius: 5px; font-
   0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
   100% { opacity: 0; transform: translate3d(var(--dx), 95vh, 0) rotate(var(--rot)); }
 }
-
-/* App Shell */
-.app-shell { display: flex; width: 100%; height: 100dvh; overflow: hidden; }
-.mobile-header, .mobile-bottom-nav, .sidebar-backdrop { display: none; }
-
-/* Zen Mode */
-body.zen-mode .sidebar,
-body.zen-mode .mobile-header,
-body.zen-mode .mobile-bottom-nav { display: none !important; }
-body.zen-mode .main-view { padding-top: max(16px, env(safe-area-inset-top)) !important; padding-bottom: max(20px, env(safe-area-inset-bottom)) !important; }
-body.zen-mode .queue-page { max-width: 820px; }
-
-/* Desktop Sidebar */
-.sidebar {
-  width: var(--sidebar-w); flex-shrink: 0;
-  background: var(--surface); border-right: 1px solid var(--border);
-  display: flex; flex-direction: column; height: 100%; padding: 14px 12px;
-}
-.sidebar-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-.brand { display: flex; align-items: center; gap: 10px; }
-.brand-name { font-weight: 800; font-size: 16px; letter-spacing: -0.025em; }
-.brand-sub { font-size: 11px; color: var(--muted); }
-.sidebar-top-btns { display: flex; gap: 4px; }
-
-.sidebar-exam-box { margin-bottom: 10px; }
-.exam-tag, .exam-set-link {
-  display: flex; align-items: center; gap: 7px; width: 100%; font-size: 12px;
-  padding: 7px 10px; border-radius: 9px;
-}
-.exam-tag { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
-.exam-set-link { border: 1px dashed var(--border-strong); background: transparent; color: var(--muted); cursor: pointer; }
-.exam-set-link:hover { border-color: var(--primary); color: var(--primary); }
-
-.sidebar-nav { display: flex; flex-direction: column; gap: 2px; }
-.nav-item {
-  display: flex; align-items: center; gap: 10px; width: 100%;
-  padding: 9px 10px; border-radius: 10px; border: none;
-  background: transparent; cursor: pointer; font-size: 13.5px; font-weight: 500; text-align: left;
-  color: var(--muted); transition: background 0.14s, color 0.14s;
-}
-.nav-item:hover { background: var(--surface-2); color: var(--ink); }
-.nav-item.active { background: var(--primary-soft); color: var(--primary); font-weight: 700; }
-.nav-ic { display: inline-flex; align-items: center; justify-content: center; width: 20px; }
-.nav-badge {
-  margin-left: auto; background: var(--primary); color: #fff;
-  font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
-}
-
-.sidebar-divider { height: 1px; background: var(--border); margin: 12px 0; }
-.sidebar-docs-head { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
-.sidebar-docs-head span { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); padding: 0 4px; }
-.sidebar-search { width: 100%; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); font-size: 13px; }
-.sidebar-search:focus { outline: none; border-color: var(--primary); }
-.sidebar-fiches { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
-.sidebar-fiche-item {
-  display: flex; align-items: center; gap: 8px; width: 100%;
-  padding: 7px 8px; border-radius: 8px; border: none; background: transparent;
-  cursor: pointer; font-size: 13px; text-align: left;
-}
-.sidebar-fiche-item:hover { background: var(--surface-2); }
-.sidebar-fiche-item.active { background: var(--primary-soft); color: var(--primary); font-weight: 700; }
-.sf-num { font-size: 11px; font-weight: 700; color: var(--muted); width: 20px; flex-shrink: 0; }
-.sf-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sf-pct { font-size: 11px; color: var(--muted); font-weight: 700; }
-.sf-pct.high { color: var(--emerald); }
-.sf-pct.mid { color: var(--amber); }
-
-/* Main Workspace */
-.main-view { flex: 1; overflow-y: auto; padding: 24px 30px 60px; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
 
 /* Buttons */
 .btn {
@@ -274,17 +193,6 @@ body.zen-mode .queue-page { max-width: 820px; }
 .kpi-v { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
 .kpi-l { font-size: 11px; color: var(--muted); font-weight: 500; }
 .kpi-sep { width: 1px; height: 24px; background: var(--border); }
-
-/* Fiches progress (24 segments) */
-.fiches-progress { margin-top: 10px; }
-.fp-head { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
-.fp-head strong { font-size: 20px; color: var(--ink); font-weight: 800; letter-spacing: -0.02em; margin-right: 2px; }
-.fp-head small { font-size: 13px; color: var(--muted); font-weight: 700; }
-.fp-track { display: flex; gap: 3px; }
-.fp-track .fp-seg { flex: 1; }
-.fp-seg { height: 8px; border-radius: 3px; background: var(--surface-2); }
-.fp-seg.mid { background: var(--amber); opacity: 0.7; }
-.fp-seg.ok { background: var(--emerald); }
 
 /* Fiche du moment */
 .focus-card {
@@ -697,36 +605,6 @@ body.zen-mode .queue-page { max-width: 820px; }
 
 /* Mobile-First Full-Bleed Native Polish */
 @media (max-width: 760px) {
-  /* In-flow header / main / nav: no position:fixed, so iOS PWA viewport bugs can't float the nav */
-  .app-shell { flex-direction: column; position: fixed; inset: 0; height: auto; background: var(--bg); }
-
-  /* Full-screen edge-to-edge top bar with safe-area-inset-top */
-  .mobile-header {
-    display: flex; align-items: center; justify-content: space-between;
-    flex-shrink: 0; width: 100%; z-index: 50;
-    padding: env(safe-area-inset-top) 10px 0;
-    height: calc(var(--mob-head-h) + env(safe-area-inset-top));
-    background: var(--surface-glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-    border-bottom: 1px solid var(--border);
-  }
-  .mobile-header-right { display: flex; align-items: center; gap: 2px; }
-  .brand-inline { display: flex; align-items: center; gap: 8px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 16.5px; letter-spacing: -0.025em; }
-
-  .sidebar {
-    position: fixed; top: 0; left: 0; height: 100dvh; z-index: 80; width: min(84vw, 300px);
-    overflow-y: auto; padding-bottom: calc(14px + env(safe-area-inset-bottom));
-    padding-top: calc(14px + env(safe-area-inset-top));
-    transform: translateX(-100%); transition: transform 0.24s var(--ease); box-shadow: var(--shadow);
-  }
-  body.sidebar-open .sidebar { transform: translateX(0); }
-  body.sidebar-open .sidebar-backdrop { display: block; position: fixed; inset: 0; width: 100vw; height: 100dvh; z-index: 70; background: rgba(9,11,16,0.5); backdrop-filter: blur(3px); }
-
-  /* Full-bleed main scrolling area properly offset from fixed header & bottom bar */
-  .main-view {
-    width: 100%; min-height: 0;
-    padding: 12px 14px 24px;
-  }
-
   /* Compact, proportioned mobile Dashboard */
   .dash-hero { padding: 16px; border-radius: 18px; gap: 13px; }
   .dash-hero-top h1 { font-size: 21px; }
@@ -770,7 +648,7 @@ body.zen-mode .queue-page { max-width: 820px; }
   .oral-text { font-size: 15.5px; line-height: 1.8; }
   .fc-footer { padding: 12px 12px 14px; }
   /* Reveal / rating buttons always under the thumb, even on long plan cards */
-  .fc-footer { position: sticky; bottom: -24px; /* = .main-view padding-bottom */ z-index: 5; padding: 10px; box-shadow: 0 -8px 20px rgba(15,23,42,0.06); }
+  .fc-footer { position: sticky; bottom: 0; z-index: 5; padding: 10px; box-shadow: 0 -8px 20px rgba(15,23,42,0.06); }
   .swipe-hint-strip { display: none; }
   .rating-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .rate-btn { min-height: 56px; padding: 8px 2px; }
@@ -785,27 +663,6 @@ body.zen-mode .queue-page { max-width: 820px; }
   }
   .search-modal-results { max-height: calc(100dvh - 70px); }
 
-  /* Full-bleed Bottom Nav */
-  .mobile-bottom-nav {
-    display: grid; grid-template-columns: repeat(5, 1fr);
-    flex-shrink: 0; width: 100%; z-index: 50;
-    background: var(--surface); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-    border-top: 1px solid var(--border);
-    padding: 6px 4px max(6px, calc(env(safe-area-inset-bottom) - 10px));
-  }
-  /* iOS gap present: the home indicator sits in the strip below, no extra padding needed */
-  .ios-gap .mobile-bottom-nav { padding-bottom: 6px; }
-  .mb-item {
-    border: none; background: transparent; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; gap: 3px; cursor: pointer;
-    color: var(--muted); padding: 2px 0; transition: color 0.14s;
-  }
-  .mb-ic { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 26px; border-radius: 999px; transition: background 0.14s; }
-  .mb-item small { font-size: 10.5px; font-weight: 600; }
-  .mb-item.active { color: var(--primary); }
-  .mb-item.active .mb-ic { background: var(--primary-soft); }
-
-  .toast { bottom: calc(var(--mob-nav-h) + env(safe-area-inset-bottom) + 12px); left: 14px; right: 14px; text-align: center; }
 }
 
 /* Touch devices: keyboard hints are noise */
